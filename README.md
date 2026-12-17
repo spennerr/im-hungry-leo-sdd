@@ -1,123 +1,127 @@
-# I'm Hungry!
+# I'm Hungry – Vidareutveckling med Spec-Driven Development (SDD)
 
-**From ingredients to dinner.** I'm Hungry! is a mobile app that helps home cooks see what they already have and get one AI-generated recipe suggestion based on the available ingredients and quantities.
+**Namn:** Leo Spenner
+**Repo/demo:** https://github.com/bnl-studios/im-hungry-leo-sdd
 
-The pantry lives entirely on the device via SQLite and Drizzle ORM and works offline. Recipe generation goes through a small Supabase Edge Function so the Gemini API key never reaches the app. The codebase is written in English and prepared for future multi-language (i18n) support.
+## Om projektet
+Projektet är en vidareutveckling av mobilappen **I'm Hungry**, en Expo/React Native-applikation med en Supabase Edge Function som genererar recept utifrån användarens befintliga skafferi och preferenser. Arbetet genomförs i en utvecklingsmiljö uppbyggd kring **Spec-Driven Development (SDD)**, där låsta tekniska specifikationer, delade typkontrakt och automatiserade tester styr AI-agenter vid implementation av nya funktioner.
 
-> **Status:** Expo SDK 58, TypeScript and Expo Router. The pantry flow and the v1.2 recipe contract are implemented. The public recipe endpoint still needs authentication, rate limiting and monitoring before broad commercial deployment.
+Lösningen adresserar problemet med matsvinn och beslutsångest i vardagen genom att låta hemmakockar utgå från råvaror de redan har hemma. Samtidigt löser det AI-drivna arbetssättet problemet med oförutsägbar kodgenerering genom att göra specifikationer och datakontrakt till projektets primära sanningskälla (*source of truth*).
 
-## Product scope
+## Avgränsning
+### Krav för godkänd/klar lösning (Must Have)
+- Etablera en komplett SDD-arbetsmiljö i repot med en fast specifikationsmall (`docs/specs/TEMPLATE.md`) och uppdaterade styrinstruktioner i `AGENTS.md`.
+- Implementera sparade recept i lokal SQLite-databas utifrån en godkänd specifikation.
+- Implementera automatisk avräkning av ingredienser efter avslutat matlagningsläge utifrån en godkänd specifikation.
+- Samtliga nya funktioner ska följa projektets befintliga arkitektur (`shared/recipe-contract.ts`, Drizzle ORM/SQLite och Supabase Edge Functions).
 
-| Capability | Details |
-|---|---|
-| Pantry | View, add, correct and remove ingredients with quantity and unit. Scales are converted to base units (`g`, `ml` or `pc`, internally `qty`). |
-| Recipe suggestion | Send a snapshot of the pantry plus optional preferences over HTTPS and receive one validated recipe. |
-| Result and errors | Show title, time, ingredients with amounts and steps, or a clear error/empty state. |
-| Offline behaviour | Pantry CRUD works offline; recipe generation requires a network connection. |
+### Bra att ha om tiden räcker (Should/Could Have)
+- [Fyll i valfri bonusfunktion, t.ex. inköpslista för saknade ingredienser eller filtrering på allergener].
+- Automatiserad CI-kontroll som validerar att specifikationer och kontrakt är synkroniserade.
 
-Out of scope: accounts, cloud sync, favourites, recipe history, automatic stock deduction, shopping lists and barcode scanning.
+### Utanför projektets ramar (Out of Scope)
+- Molnsynkronisering och användarkonton/inloggning (appen förblir offline-first med lokal SQLite för användardata).
+- Större visuell omdesign av befintligt designsystem och maskoten *Bob le Chef*.
+- Stöd för streckkodsskanning eller bildigenkänning av kvitton/kylskåp.
 
-## Architecture
+### Testning och verifiering
+- **Automatiserade enhets- och integrationstester:** Körs lokalt och i CI via `vitest` för mobilappens affärslogik och databasmigreringar (`mobile/src/features/**`) samt `deno test` för Edge-funktionen (`supabase/functions/generate-recipe/**`).
+- **Statisk analys och typkontroll:** Verifieras löpande via TypeScript (`tsc`) och `eslint`.
+- **Acceptanstester:** Varje specifikation i `docs/specs/` innehåller konkreta *Given/When/Then*-scenarier som verifieras både genom automatiserade tester och manuell genomgång i Expo.
 
-```mermaid
-flowchart LR
-  U[User] --> M[Mobile app - Expo Router]
-  M --> S[(SQLite on device)]
-  M -->|HTTPS: ingredients + preferences| E[Supabase Edge Function]
-  E --> G[Gemini]
-  E -->|validated JSON| M
-```
+## Planering och arbetssätt
+### Delmål och tidplan
+- **Delmål 1 (Vecka [X]):** Rigga SDD-miljön (`docs/specs/TEMPLATE.md`, uppdatera `AGENTS.md`) samt färdigställa och godkänna projektplanen.
+- **Delmål 2 (Vecka [X]):** Skriva specifikation och implementera [Funktion 1] via SDD-loopen (Spec -> Kontrakt/Schema -> Affärslogik/Tester -> UI).
+- **Delmål 3 (Vecka [X]):** Skriva specifikation och implementera [Funktion 2] via SDD-loopen.
+- **Delmål 4 (Vecka [X]):** Sluttestning, uppdatering av `docs/beslutslogg.md`, färdigställande av dokumentation och reflektion.
 
-- **Mobile app:** Expo Router routes in `mobile/src/app/`, screens in `mobile/src/screens/`, domain logic in `mobile/src/features/` and Drizzle schema/database provider in `mobile/src/db/`.
-- **Pantry:** local SQLite database, read live with Drizzle `useLiveQuery`. Writes go through repository hooks. Migrations in `mobile/drizzle/` run at startup.
-- **Recipe gateway:** the Edge Function validates the request and the AI response against `shared/recipe-contract.ts`, then returns the contract fields `title`, `ingredients`, `steps`, `estimatedCookingTime` and optionally `servings`.
-- **Responsibility split:** the app re-checks suggested amounts against both the snapshot and the current pantry before displaying a recipe. The Edge Function cannot read the device database and never writes to it.
+### Arbetsmetod
+Arbetet bedrivs iterativt enligt **Spec-Driven Development (SDD)** kombinerat med ett Kanban-flöde (*Draft -> Spec Approved -> In Progress -> Review -> Done*):
+1. **Specifikation:** Varje ändring definieras först i en Markdown-specifikation under `docs/specs/` med mål, *Out of Scope*, datamodell, API-kontrakt och acceptanskriterier.
+2. **Contract & Schema First:** Ändringar i datatyper och tabeller låses först i `shared/recipe-contract.ts` och `mobile/src/db/schema.ts`.
+3. **Atomär implementation:** AI-agenten implementerar en avgränsad deluppgift (task) i taget.
+4. **Verifiering och diff-granskning:** Efter varje steg körs automatiska tester och git-diffen granskas manuellt innan nästa steg påbörjas.
 
-See [Architecture](docs/architecture.md), [AI integration](docs/ai-integration.md) and [Database schema](docs/database-schema.md).
+Metoden passar projektet väl eftersom kodbasen redan har strikt TypeScript-typning, separerad affärslogik och delade kontrakt mellan klient och server.
 
-## Technology
+### AI-verktyg och användningsområden
+- **Kodassistent / AI-agent** Används för att ta fram utkast till specifikationer, generera Drizzle-migreringar, skriva affärslogik, uppdatera React Native-vyer samt generera Vitest- och Deno-tester utifrån låsta specifikationer.
+- **LLM som språkstöd och bollplank:** Används för att granska specifikationer efter tvetydigheter och edge cases innan implementationen startar.
 
-| Area | Choice |
-|---|---|
-| App | Expo SDK 58, React Native, TypeScript, Expo Router |
-| Local storage | `expo-sqlite` + Drizzle ORM with versioned SQL migrations |
-| Recipe gateway | Supabase Edge Function (Deno/TypeScript) |
-| AI model | `gemini-3.5-flash-lite` by default; `GEMINI_MODEL` can select `gemini-3.8-flash` |
-| CI | GitHub Actions (mobile, Edge Function, Supabase preview) |
-| Build and release | EAS Build / EAS Update / EAS Submit |
+## Teknik och arkitektur
+### Teknikstack
+- **Frontend / Mobilapp:** React Native med Expo och Expo Router (TypeScript) för plattformsoberoende utveckling och tydlig filbaserad routing.
+- **Lokal lagring:** Expo SQLite med Drizzle ORM för typsäker lokal lagring av skafferi och receptdata utan krav på nätverksuppkoppling.
+- **Backend & AI-integration:** Supabase Edge Functions (Deno/TypeScript) som exponerar `generate-recipe` och hanterar anrop och validering mot LLM-leverantör.
+- **Delade kontrakt & Test:** Gemensamt TypeScript-kontrakt i `shared/recipe-contract.ts`, `vitest` för mobilappen och `deno test` för backend.
 
-## Getting started
-
-Prerequisites: Git, Node.js 22 or later with npm, and an iOS simulator, Android emulator or physical device with Expo installed. Node 22+ is required by the migration test, which uses `node:sqlite`.
-
-```bash
-cd mobile
-npm ci
-cp .env.example .env
-npx expo start
-```
-
-Choose a simulator, emulator or device in the Expo terminal. A development build may be needed once native modules are added.
-
-### Environment variables
-
-| Variable | Location | Purpose |
-|---|---|---|
-| `EXPO_PUBLIC_SUPABASE_URL` | `mobile/.env` | Supabase project URL; the recipe endpoint path is derived from it. |
-| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | `mobile/.env` | Public anon key for the endpoint. |
-| `EXPO_PUBLIC_GENERATE_RECIPE_URL` | `mobile/.env` | Optional full override of the function URL, e.g. the local demo at `http://127.0.0.1:8787/functions/v1/generate-recipe`. |
-| `GEMINI_API` | `supabase/.env` (server only) | Private Gemini key read by the Edge Function. Never use `EXPO_PUBLIC_*`. |
-| `GEMINI_MODEL`, `GEMINI_BACKUP_MODEL` | Supabase secrets | Optional model selection. |
-
-Copy `supabase/.env.example` to `supabase/.env` for local Edge Function work. Keep both `.env` files out of Git.
-
-## Testing
-
-```bash
-cd mobile
-npx tsc --noEmit
-npm run lint
-npm test                  # Vitest: 9 test files / 61 tests
-
-cd ../supabase/functions/generate-recipe
-deno test                 # Deno 2
-```
-
-CI runs the same checks on pull requests and pushes to `main`; see [ci.yml](.github/workflows/ci.yml). CI checks are named **Mobile (Node 22)**, **Recipe Edge Function** and **Supabase Preview**.
-
-## Project structure
-
+### Systemöversikt
 ```text
-mobile/
-  src/app/                # Expo Router routes (screens are thin)
-  src/screens/            # Screen components
-  src/features/           # Inventory and recipe domain logic + tests
-  src/db/                 # Drizzle schema, client and provider
-  drizzle/                # Versioned SQL migrations and snapshots (do not edit manually)
-shared/recipe-contract.ts # API contract shared by app and Edge Function
-supabase/functions/generate-recipe/
-  index.ts, handler.ts, core.ts, local-demo.ts, *_test.ts
-docs/                     # Technical documentation
-.github/workflows/ci.yml  # CI workflow
++-----------------------------------+       HTTPS / JSON        +-----------------------------------+
+|        Expo Mobile App            |  (shared/recipe-contract) |     Supabase Edge Function        |
+|  - Screens & UI (Bob le Chef)     | ------------------------> |  - generate-recipe (Deno)         |
+|  - Features (Inventory / Recipes) | <------------------------ |  - Prompt & Response Validation   |
+|  - Local SQLite (Drizzle ORM)     |                           +-----------------------------------+
++-----------------------------------+                                             |
+                                                                                  v
+                                                                +-----------------------------------+
+                                                                |         External LLM API          |
+                                                                +-----------------------------------+
 ```
 
-Non-route code belongs outside `mobile/src/app/`. Native folders (`ios/`, `android/`) are generated by Continuous Native Generation and are not committed.
+### Utmaningar och lösningar
+*(Fylls i under arbetets gång – dokumentera de svåraste tekniska delarna, t.ex. synkronisering av databasmigreringar eller begränsning av AI-agentens kontextfönster, och hur du löste dem.)*
 
-## Deployment readiness
+## Kom igång
+### Förutsättningar
+- Node.js (LTS) och npm
+- Expo CLI / Expo Go (på fysisk enhet eller simulator)
+- Deno (för lokal körning och testning av Supabase Edge Functions)
 
-- Build and ship with EAS: `npx eas-cli@latest build`, `npx eas-cli@latest submit` and `npx eas-cli@latest update`.
-- Deploy the Edge Function from the **repository root**: `npx supabase functions deploy generate-recipe --no-verify-jwt`.
-- Before public release, add authentication or request limits, server-side rate limiting/quotas and monitoring for the recipe endpoint. `verify_jwt = false` is not abuse protection.
-- Log neither full pantry payloads nor API keys.
+### Installation och start
+1. Klona repot och gå in i projektmappen:
+   ```bash
+   git clone https://github.com/bnl-studios/im-hungry.git
+   cd im-hungry
+   ```
+2. Installera beroenden för mobilappen och konfigurera miljövariabler:
+   ```bash
+   cd mobile
+   npm install
+   cp .env.example .env
+   ```
+3. Starta Expo-utvecklingsservern:
+   ```bash
+   npx expo start
+   ```
+4. Kör testerna för att verifiera miljön:
+   ```bash
+   # I mobile/
+   npm test
 
-## Documentation
+   # I supabase/functions/generate-recipe/
+   deno test
+   ```
 
-| Document | Purpose |
-|---|---|
-| [Architecture](docs/architecture.md) | Responsibilities, data flows, AI gateway and security |
-| [AI integration](docs/ai-integration.md) | Model choice, API contract, validation, errors and local demo |
-| [Database schema](docs/database-schema.md) · [DBML source](docs/database-schema.dbml) | Local SQLite model |
-| [UI/UX design](docs/ui-ux-design.md) | Brand, Bob Le Chef, illustration language and design system |
-| [Mobile app README](mobile/README.md) | Local setup and architecture details for `mobile/` |
+## Resultat
+*(Fylls i vid projektets slut)*
+- **Vad blev klart jämfört med avgränsningen:** ...
+- **Vad blev inte klart och varför:** ...
 
-Last updated: 2026-12-14 (English standardization and legacy cleanup).
+## Reflektion
+*(Fylls i vid projektets slut)*
+- **Vad gick bra och vad gick mindre bra:** ...
+- **Vad skulle du göra annorlunda nästa gång:** ...
+- **Konkreta exempel (händelse, orsak, lärdom):** ...
+
+## Källor
+- Projektets befintliga dokumentation i `docs/` (`arkitektur.md`, `databasschema.md`, `ai-integration.md`, `definition-of-done.md`)
+- Expo Documentation: https://docs.expo.dev/
+- Drizzle ORM Documentation: https://orm.drizzle.team/
+- Supabase Edge Functions Documentation: https://supabase.com/docs/guides/functions
+
+## Logg
+| Datum | Vad jag gjorde | Problem eller beslut |
+| --- | --- | --- |
+| 2026-12-14 | Skapade projektplan och lade upp struktur för SDD-baserad vidareutveckling. | Beslutade att styra all nyutveckling via `docs/specs/` och `shared/recipe-contract.ts`. |
