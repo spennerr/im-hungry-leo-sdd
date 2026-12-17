@@ -24,5 +24,3 @@ See the CI workflow in [.github/workflows/ci.yml](../.github/workflows/ci.yml).
 
 - Review against the acceptance criteria and existing tests.
 - Check that CI is green; request changes if anything needs fixing.
-- **At least one approval is required before merge.**
-- **The author does not merge their own PR. The reviewer uses Squash and merge after approval and passing checks.**

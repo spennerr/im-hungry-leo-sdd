@@ -2,6 +2,13 @@
 
 This repository contains an Expo/React Native mobile application in `mobile/`. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
+## SDD-regler (tvingande)
+- Skriv **ingen applikationskod** utan en godkänd spec i `docs/specs/` (`Status: Approved`).
+- Läs alltid aktuell spec samt berörda kontrakt/scheman (`shared/recipe-contract.ts`, `mobile/src/db/schema.ts`, `docs/databasschema.dbml`) innan du ändrar kod.
+- Genomför **en atomär task i taget** och stanna för granskning efter varje task.
+- Om ett krav är tvetydigt eller krockar med befintlig kod: **stanna och fråga** istället för att gissa.
+- Håll dig strikt inom specens *In Scope* – rör inga filer utanför respektive task.
+
 ## Expo has changed — do not trust your training data
 
 Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
@@ -83,8 +90,7 @@ See the CI workflow in `.github/workflows/ci.yml`.
 
 - Review against the acceptance criteria and existing tests.
 - Check that CI is green; request changes if anything needs fixing.
-- **At least one approval is required before merge.**
-- **The author does not merge their own PR. The reviewer uses Squash and merge after approval and passing checks.**
+
 ```
 
 ## Global code rules
@@ -103,3 +109,4 @@ See the CI workflow in `.github/workflows/ci.yml`.
 - Do not print whole files or large excerpts in the response. Summarize what changed and which checks were run.
 - Run `npx tsc --noEmit`, `npx expo lint` and `npx vitest run` before declaring the task done. Report only relevant errors with line numbers.
 - New Expo Router routes can cause temporary type errors in `.expo/types/router.d.ts` until the dev server has started; start Expo or use `RelativePathString` instead of guessing new href types.
+
