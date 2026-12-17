@@ -8,6 +8,7 @@ This repository contains an Expo/React Native mobile application in `mobile/`. P
 - Genomför **en atomär task i taget** och stanna för granskning efter varje task.
 - Om ett krav är tvetydigt eller krockar med befintlig kod: **stanna och fråga** istället för att gissa.
 - Håll dig strikt inom specens *In Scope* – rör inga filer utanför respektive task.
+- När en spec (t.ex. `docs/specs/001-saved-recipes.md`) sätts till `Done`: följ exakt formatet i `examensarbete/specs-reflektion/spec-000-template.md` och skapa (eller uppdatera) `examensarbete/specs-reflektion/spec-NNN.md` med **samma tresiffriga nummer (`NNN`)** som specen. Fyll i sektion 1–4 med fakta från genomförandet och lämna sektion 5 (`Personlig reflektion`) med `[Fyll i själv]`.
 
 ## Expo has changed — do not trust your training data
 
