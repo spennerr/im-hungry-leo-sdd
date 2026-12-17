@@ -1,0 +1,20 @@
+# Miljövariabler och hemligheter. Checka aldrig in dessa.
+.env
+.env.*
+!.env.example
+
+# Certifikat och nycklar
+*.pem
+*.key
+*.p12
+*.jks
+
+# Loggar
+*.log
+
+# Editorer och operativsystem
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

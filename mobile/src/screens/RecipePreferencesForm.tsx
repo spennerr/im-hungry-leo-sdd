@@ -1,0 +1,491 @@
+import { Ionicons } from "@expo/vector-icons";
+import { useState, type ComponentProps } from "react";
+import { cravingLabels, cuisineLabels, mealLabels, complexityLabels } from "@/features/recipes/preferences";
+import {
+  CRAVINGS, CUISINES, COOKING_TIME_OPTIONS, MEAL_TYPES, COMPLEXITIES,
+  MIN_SERVINGS, MAX_SERVINGS,
+  type Craving, type Cuisine, type RecipePreferences,
+} from "../../../shared/recipe-contract";
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Button } from "@/ui/Button";
+import { ChoiceMenu, useChoiceMenu } from "@/ui/ChoiceMenu";
+import { colors, radii, spacing, typography } from "@/ui/theme";
+import { DisplayText } from "@/ui/DisplayText";
+
+const cravingOptions: Record<Craving, {
+  icon: ComponentProps<typeof Ionicons>["name"];
+}> = {
+  comforting: { icon: "cafe-outline" },
+  fresh: { icon: "leaf-outline" },
+  hearty: { icon: "restaurant-outline" },
+  light: { icon: "nutrition-outline" },
+  indulgent: { icon: "pizza-outline" },
+  spicy: { icon: "flame-outline" },
+  sweet: { icon: "ice-cream-outline" },
+  adventurous: { icon: "compass-outline" },
+};
+
+type Choice = { label: string; select: () => void; selected?: boolean };
+
+interface Props {
+  value: RecipePreferences;
+  onChange: (preferences: RecipePreferences) => void;
+  disabled?: boolean;
+}
+
+export default function RecipePreferencesForm({ value, onChange, disabled: loading = false }: Props) {
+  const cravings = value.cravings ?? [];
+  const cuisines = value.cuisines ?? [];
+  const { maxCookingTime, mealType, complexity } = value;
+  const servings = value.servings ?? MIN_SERVINGS;
+  const [cuisinePickerOpen, setCuisinePickerOpen] = useState(false);
+  const choiceMenu = useChoiceMenu();
+  const insets = useSafeAreaInsets();
+
+  function setCravings(next: Craving[]) { onChange({ ...value, cravings: next }); }
+  function setCuisines(next: Cuisine[]) { onChange({ ...value, cuisines: next }); }
+  function setMaxCookingTime(next?: number) {
+    const preferences = { ...value };
+    if (next === undefined) delete preferences.maxCookingTime;
+    else preferences.maxCookingTime = next;
+    onChange(preferences);
+  }
+  function setServings(next: number) { onChange({ ...value, servings: next }); }
+  function setMealType(next: RecipePreferences["mealType"]) {
+    const preferences = { ...value };
+    if (next === undefined) delete preferences.mealType;
+    else preferences.mealType = next;
+    onChange(preferences);
+  }
+  function setComplexity(next: RecipePreferences["complexity"]) {
+    const preferences = { ...value };
+    if (next === undefined) delete preferences.complexity;
+    else preferences.complexity = next;
+    onChange(preferences);
+  }
+
+  function choose(title: string, choices: Choice[]) {
+    if (loading) return;
+    choiceMenu.open({ title, choices: choices.map(choice => ({ label: choice.label, selected: choice.selected, onSelect: choice.select })) });
+  }
+
+  function toggleCuisine(cuisine: Cuisine, enabled: boolean) {
+    setCuisines(enabled ? [...new Set([...cuisines, cuisine])] : cuisines.filter(item => item !== cuisine));
+  }
+
+  function toggleCraving(craving: Craving) {
+    setCravings(cravings.includes(craving) ? cravings.filter(item => item !== craving) : [...cravings, craving]);
+  }
+
+  return (
+    <View style={styles.preferences}>
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>What are you craving?</Text>
+        <Text style={styles.hint}>Choose one or more options.</Text>
+        <View style={styles.cravingGrid}>
+          {([...CRAVINGS, "surprise"] as const).map(craving => {
+            const surprise = craving === "surprise";
+            const selected = surprise ? cravings.length === 0 : cravings.includes(craving);
+            const option = surprise
+              ? { label: "Surprise me", icon: "shuffle-outline" as const }
+              : { label: cravingLabels[craving], icon: cravingOptions[craving].icon };
+
+            return (
+              <Pressable
+                key={craving}
+                accessibilityRole="checkbox"
+                accessibilityLabel={option.label}
+                accessibilityState={{ checked: selected, disabled: loading }}
+                disabled={loading}
+                onPress={() => surprise ? setCravings([]) : toggleCraving(craving)}
+                style={({ pressed }) => [
+                  styles.cravingCard,
+                  selected ? styles.cravingSelected : null,
+                  pressed ? styles.pressed : null,
+                ]}
+              >
+                {selected ? (
+                  <Ionicons
+                    name="checkmark-circle"
+                    size={18}
+                    color={colors.brandForeground}
+                    style={styles.cravingCheck}
+                  />
+                ) : null}
+                <Ionicons
+                  name={option.icon}
+                  size={26}
+                  color={selected ? colors.brandForeground : colors.textMuted}
+                />
+                <Text
+                  style={[
+                    styles.cravingLabel,
+                    selected ? styles.cravingLabelSelected : null,
+                  ]}
+                >
+                  {option.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Customize your recipe</Text>
+
+        <View style={styles.group}>
+          <Pressable
+            accessibilityLabel={`Cuisine: ${cuisines.length ? cuisines.map(cuisine => cuisineLabels[cuisine]).join(", ") : "Any"}`}
+            accessibilityRole="button"
+            disabled={loading}
+            onPress={() => setCuisinePickerOpen(true)}
+            style={({ pressed }) => [
+              styles.row,
+              pressed && !loading ? styles.pressed : null,
+            ]}
+          >
+            <View style={styles.rowText}>
+              <Text style={styles.rowLabel}>Cuisine</Text>
+              <Text style={styles.rowValue}>
+                {cuisines.length ? cuisines.map(cuisine => cuisineLabels[cuisine]).join(", ") : "Any"}
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+          </Pressable>
+
+          <Pressable
+            accessibilityLabel={`Max cooking time: ${maxCookingTime === undefined ? "No limit" : `${maxCookingTime} min`}`}
+            accessibilityRole="button"
+            disabled={loading}
+            onPress={() => choose("Max cooking time", [
+              { label: "No limit", selected: maxCookingTime === undefined, select: () => setMaxCookingTime(undefined) },
+              ...COOKING_TIME_OPTIONS.map(minutes => ({
+                label: `${minutes} min`,
+                selected: maxCookingTime === minutes,
+                select: () => setMaxCookingTime(minutes),
+              })),
+            ])}
+            style={({ pressed }) => [
+              styles.row,
+              pressed && !loading ? styles.pressed : null,
+            ]}
+          >
+            <View style={styles.rowText}>
+              <Text style={styles.rowLabel}>Cooking time</Text>
+              <Text style={styles.rowValue}>
+                {maxCookingTime === undefined ? "No limit" : `${maxCookingTime} min`}
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+          </Pressable>
+
+          <View style={styles.row}>
+            <View style={styles.rowText}>
+              <Text style={styles.rowLabel}>Servings</Text>
+            </View>
+            <View style={styles.stepper}>
+              <Pressable
+                accessibilityLabel="Decrease servings"
+                accessibilityRole="button"
+                accessibilityState={{ disabled: loading || servings <= MIN_SERVINGS }}
+                disabled={loading || servings <= MIN_SERVINGS}
+                onPress={() => setServings(Math.max(MIN_SERVINGS, servings - 1))}
+                style={({ pressed }) => [
+                  styles.stepperButton,
+                  pressed ? styles.pressed : null,
+                  loading || servings <= MIN_SERVINGS ? styles.disabled : null,
+                ]}
+              >
+                <Ionicons name="remove" size={20} color={colors.brandForeground} />
+              </Pressable>
+              <Text accessibilityLiveRegion="polite" style={styles.stepperValue}>
+                {servings}
+              </Text>
+              <Pressable
+                accessibilityLabel="Increase servings"
+                accessibilityRole="button"
+                accessibilityState={{ disabled: loading || servings >= MAX_SERVINGS }}
+                disabled={loading || servings >= MAX_SERVINGS}
+                onPress={() => setServings(Math.min(MAX_SERVINGS, servings + 1))}
+                style={({ pressed }) => [
+                  styles.stepperButton,
+                  pressed ? styles.pressed : null,
+                  loading || servings >= MAX_SERVINGS ? styles.disabled : null,
+                ]}
+              >
+                <Ionicons name="add" size={20} color={colors.brandForeground} />
+              </Pressable>
+            </View>
+          </View>
+
+          <Pressable
+            accessibilityLabel={`Meal: ${mealType ? mealLabels[mealType] : "Any"}`}
+            accessibilityRole="button"
+            disabled={loading}
+            onPress={() => choose("Meal", [
+              { label: "Any", selected: mealType === undefined, select: () => setMealType(undefined) },
+              ...MEAL_TYPES.map(type => ({
+                label: mealLabels[type],
+                selected: mealType === type,
+                select: () => setMealType(type),
+              })),
+            ])}
+            style={({ pressed }) => [
+              styles.row,
+              pressed && !loading ? styles.pressed : null,
+            ]}
+          >
+            <View style={styles.rowText}>
+              <Text style={styles.rowLabel}>Meal</Text>
+              <Text style={styles.rowValue}>{mealType ? mealLabels[mealType] : "Any"}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+          </Pressable>
+
+          <Pressable
+            accessibilityLabel={`Difficulty: ${complexity ? complexityLabels[complexity] : "Any"}`}
+            accessibilityRole="button"
+            disabled={loading}
+            onPress={() => choose("Difficulty", [
+              { label: "Any", selected: complexity === undefined, select: () => setComplexity(undefined) },
+              ...COMPLEXITIES.map(level => ({
+                label: complexityLabels[level],
+                selected: complexity === level,
+                select: () => setComplexity(level),
+              })),
+            ])}
+            style={({ pressed }) => [
+              styles.row,
+              pressed && !loading ? styles.pressed : null,
+            ]}
+          >
+            <View style={styles.rowText}>
+              <Text style={styles.rowLabel}>Difficulty</Text>
+              <Text style={styles.rowValue}>
+                {complexity ? complexityLabels[complexity] : "Any"}
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+          </Pressable>
+        </View>
+      </View>
+
+      <Modal
+        visible={cuisinePickerOpen}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={() => setCuisinePickerOpen(false)}
+      >
+        <View style={[styles.modal, { paddingTop: insets.top + spacing.md, paddingBottom: insets.bottom + spacing.md }]}>
+          <View style={styles.modalHeader}>
+            <DisplayText style={styles.modalTitle}>Choose cuisine</DisplayText>
+            <Text style={styles.hint}>No selections means all cuisines.</Text>
+          </View>
+          <ScrollView contentContainerStyle={styles.modalContent}>
+            {CUISINES.filter(cuisine => cuisine !== "asian").map(cuisine => {
+              const selected = cuisines.includes(cuisine);
+
+              return (
+                <Pressable
+                  key={cuisine}
+                  accessibilityLabel={cuisineLabels[cuisine]}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: selected }}
+                  onPress={() => toggleCuisine(cuisine, !selected)}
+                  style={({ pressed }) => [
+                    styles.optionRow,
+                    pressed ? styles.pressed : null,
+                  ]}
+                >
+                  <Text style={[styles.optionText, selected ? styles.optionTextSelected : null]}>
+                    {cuisineLabels[cuisine]}
+                  </Text>
+                  <Ionicons
+                    name={selected ? "checkmark-circle" : "ellipse-outline"}
+                    size={22}
+                    color={selected ? colors.brandForeground : colors.textMuted}
+                  />
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+          <View style={styles.modalFooter}>
+            <Button
+              label="Clear selections"
+              variant="secondary"
+              disabled={cuisines.length === 0}
+              onPress={() => setCuisines([])}
+              style={styles.modalButton}
+            />
+            <Button
+              label="Done"
+              onPress={() => setCuisinePickerOpen(false)}
+              style={styles.modalButton}
+            />
+          </View>
+        </View>
+      </Modal>
+
+      <ChoiceMenu menu={choiceMenu.menu} onClose={choiceMenu.close} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  preferences: {
+    gap: spacing.xxl,
+  },
+  section: {
+    gap: spacing.md,
+  },
+  sectionTitle: {
+    fontWeight: "600",
+    fontSize: typography.section,
+    color: colors.text,
+  },
+  hint: {
+    fontSize: typography.metadata,
+    lineHeight: 20,
+    color: colors.textMuted,
+  },
+  cravingGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    rowGap: spacing.sm,
+    marginTop: spacing.xs,
+  },
+  cravingCard: {
+    width: "31%",
+    minHeight: 96,
+    paddingHorizontal: spacing.xs,
+    paddingVertical: spacing.md,
+    borderRadius: radii.field,
+    backgroundColor: colors.surfaceSubtle,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.sm,
+  },
+  cravingSelected: {
+    backgroundColor: colors.actionPrimary,
+  },
+  cravingCheck: {
+    position: "absolute",
+    top: spacing.xs,
+    right: spacing.xs,
+  },
+  cravingLabel: {
+    fontSize: 13,
+    fontWeight: "600",
+    textAlign: "center",
+    color: colors.text,
+  },
+  cravingLabelSelected: {
+    color: colors.brandForeground,
+  },
+  group: {
+    backgroundColor: colors.surface,
+    borderRadius: radii.surface,
+    paddingHorizontal: spacing.lg,
+  },
+  row: {
+    alignItems: "center",
+    borderBottomColor: colors.divider,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    flexDirection: "row",
+    gap: spacing.md,
+    justifyContent: "space-between",
+    minHeight: 62,
+    paddingVertical: spacing.sm,
+  },
+  rowText: {
+    flex: 1,
+    gap: 2,
+  },
+  rowLabel: {
+    fontSize: typography.metadata,
+    color: colors.textMuted,
+  },
+  rowValue: {
+    fontSize: typography.body,
+    fontWeight: "600",
+    color: colors.text,
+  },
+  stepper: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.md,
+  },
+  stepperButton: {
+    alignItems: "center",
+    backgroundColor: colors.surfaceSubtle,
+    borderRadius: radii.pill,
+    height: 48,
+    justifyContent: "center",
+    width: 48,
+  },
+  stepperValue: {
+    fontSize: typography.body,
+    color: colors.text,
+    minWidth: 24,
+    textAlign: "center",
+  },
+  pressed: {
+    opacity: 0.7,
+  },
+  disabled: {
+    opacity: 0.45,
+  },
+  modal: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  modalHeader: {
+    gap: spacing.xs,
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.md,
+  },
+  modalTitle: {
+    fontSize: typography.screen,
+    color: colors.text,
+  },
+  modalContent: {
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.xxl,
+  },
+  optionRow: {
+    alignItems: "center",
+    borderBottomColor: colors.divider,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    minHeight: 56,
+    paddingVertical: spacing.sm,
+  },
+  optionText: {
+    fontSize: typography.body,
+    color: colors.text,
+  },
+  optionTextSelected: {
+    fontWeight: "600",
+    color: colors.brandForeground,
+  },
+  modalFooter: {
+    flexDirection: "row",
+    gap: spacing.md,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.md,
+  },
+  modalButton: {
+    flex: 1,
+  },
+});
