@@ -1,26 +1,50 @@
 import { router } from "expo-router";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from "react-native";
 import { Bob } from "@/ui/Bob";
 import { Button } from "@/ui/Button";
 import { EmptyState } from "@/ui/EmptyState";
 import { useGenerateRecipe } from "@/features/recipes/useGenerateRecipe";
 import { useRecipeContext } from "@/features/recipes/recipe-context";
+import { buildDedupKey, toNewSavedRecipe } from "@/features/recipes/saved-recipes";
+import { useSavedRecipes, useToggleSaveRecipe } from "@/features/recipes/saved-recipes-repository";
 import { toRecipeView } from "@/features/recipes/view-model";
 import { colors, radii, spacing, typography } from "@/ui/theme";
 import { DisplayText } from "@/ui/DisplayText";
 
 /** Recipe mode: Bob's suggestion with the choices "Let's make this!" and a new suggestion. */
 export default function GeneratedRecipeScreen() {
-  const { result, history } = useRecipeContext();
+  const { result, source, history } = useRecipeContext();
   const view = toRecipeView(result);
   const { generate, loading, error } = useGenerateRecipe();
+  const { data: savedRows } = useSavedRecipes();
+  const { toggle, saving } = useToggleSaveRecipe();
+  const [saveError, setSaveError] = useState<string | null>(null);
   const scrollRef = useRef<ScrollViewInstance>(null);
+
+  // Saving is only offered when the snapshot is complete and safe to store.
+  const newRecipe = result ? toNewSavedRecipe(result) : null;
+  const dedupKey = result ? buildDedupKey(result) : null;
+  const saved = dedupKey !== null && savedRows.some(row => row.dedupKey === dedupKey);
 
   async function handleNewSuggestion() {
     if (!result) return;
     if (await generate(result.preferences, history)) {
       scrollRef.current?.scrollTo({ y: 0, animated: true });
+    }
+  }
+
+  async function handleToggleSave() {
+    if (!newRecipe || saving) return;
+    setSaveError(null);
+    try {
+      await toggle(newRecipe, saved);
+    } catch {
+      setSaveError(
+        saved
+          ? "Couldn't remove the saved recipe. Please try again."
+          : "Couldn't save the recipe. Please try again.",
+      );
     }
   }
 
@@ -56,7 +80,7 @@ export default function GeneratedRecipeScreen() {
           <Text style={styles.eyebrow}>Bob Le Chef suggests</Text>
           <DisplayText style={styles.title}>{view.title}</DisplayText>
           <Text style={styles.meta}>⏱ {view.timeMinutes} min</Text>
-          {view.summary ? (
+          {source !== "saved" && view.summary ? (
             <Text style={styles.summary}>{view.summary}</Text>
           ) : null}
         </View>
@@ -91,6 +115,11 @@ export default function GeneratedRecipeScreen() {
             {error}
           </Text>
         ) : null}
+        {saveError ? (
+          <Text accessibilityRole="alert" style={styles.error}>
+            {saveError}
+          </Text>
+        ) : null}
 
         <Button
           label="Let's make this!"
@@ -99,12 +128,24 @@ export default function GeneratedRecipeScreen() {
         />
 
         <Button
-          label="Give me another suggestion"
+          label={saved ? "Saved" : "Save recipe"}
+          icon={saved ? "bookmark" : "bookmark-outline"}
           variant="secondary"
-          loading={loading}
-          loadingLabel="Bob is thinking of a new suggestion…"
-          onPress={() => void handleNewSuggestion()}
+          disabled={!newRecipe || saving}
+          loading={saving}
+          loadingLabel={saved ? "Removing saved recipe…" : "Saving recipe…"}
+          onPress={() => void handleToggleSave()}
         />
+
+        {source === "saved" ? null : (
+          <Button
+            label="Give me another suggestion"
+            variant="secondary"
+            loading={loading}
+            loadingLabel="Bob is thinking of a new suggestion…"
+            onPress={() => void handleNewSuggestion()}
+          />
+        )}
       </View>
     </View>
   );
