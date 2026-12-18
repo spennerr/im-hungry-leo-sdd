@@ -10,13 +10,13 @@ Documentation of important product and technical decisions for **I'm Hungry!**. 
 |:--:|---|---|---|
 | **01** | [App idea and MVP](#beslut-01) | 2026-10-27 | **Current** |
 | **02** | [Previous tech stack](#beslut-02) | 2026-10-27 | **Replaced by 06** |
-| **03** | [AI provider: Gemini Flash](#beslut-03) | 2026-10-27 | **Current; model chosen, integration deployed and real call verified** |
+| **03** | [AI provider: Gemini Flash](#beslut-03) | 2026-10-27 | **Current; model chosen; v1.1 deployed; v1.2 deployment and manual verification pending** |
 | **04** | [Database provider: Supabase](#beslut-04) | 2026-10-27 | **Replaced by 06** (Edge Function per 07) |
 | **05** | [Development workflow: Trunk-Based Development](#beslut-05) | 2026-10-27 | **Current** |
 | **06** | [Local mobile architecture: Expo, SQLite and Drizzle](#beslut-06) | 2026-11-02 | **Current** |
-| **07** | [AI gateway: Supabase Edge Function](#beslut-07) | 2026-11-02 | **Current; implemented and deployed** |
+| **07** | [AI gateway: Supabase Edge Function](#beslut-07) | 2026-11-02 | **Current; v1.1 deployed; v1.2 deployment and manual verification pending** |
 | **08** | [Visual identity and UI/UX](#beslut-08) | 2026-12-03 | **Current; joint decision by Benjamin and Leo** |
-| **09** | [Design system: typography, colors and components](#beslut-09) | 2026-12-03 | **Current; tokens and shared components implemented in the app; on-device verification remains** |
+| **09** | [Design system: typography, colors and components](#beslut-09) | 2026-12-03 | **Current; design tokens and shared components implemented; on-device verification pending** |
 
 ---
 
@@ -95,7 +95,7 @@ React Native provides a native mobile app for both iOS and Android with a single
 <a id="beslut-03"></a>
 ## 03 — AI provider: Gemini Flash
 
-**Date:** 2026-10-27 · **Updated:** 2026-11-25 · **Status:** Current for the AI choice; the integration is built and real calls are tested, the model choice can be controlled via env · **Replaces:** earlier DeepSeek idea
+**Date:** 2026-10-27 · **Updated:** 2026-12-18 · **Status:** Current for the AI choice; v1.1 is deployed, while v1.2 deployment and manual verification remain pending · **Replaces:** earlier DeepSeek idea
 
 > **Decision**
 > We use **Google Gemini 3.8 Flash** (API ID `gemini-3.8-flash`) as the design choice for recipe generation. The fallback for manual evaluation is **Gemini 3.5 Flash-Lite** (`gemini-3.5-flash-lite`), which is also the code default. Set `GEMINI_MODEL=gemini-3.8-flash` on the server to run the design choice.
@@ -232,7 +232,7 @@ Local inventory operations must work without internet. Drizzle provides a unifie
 <a id="beslut-07"></a>
 ## 07 — Recipe generation via Supabase Edge Function
 
-**Date:** 2026-11-02 · **Status:** Current; implemented and deployed (v1.1 deployed 2026-11-30; contract v1.2 is implemented in the repository, deployment and manual verification remain)
+**Date:** 2026-11-02 · **Status:** Current; v1.1 deployed 2026-11-30; contract v1.2 is implemented in the repository, with deployment and manual verification pending
 
 > **Decision**
 > On a recipe request, the Expo app sends **only the ingredient list** to a **Supabase Edge Function (Deno/TypeScript)**. The function validates the input, calls Gemini with a **server-stored private API key** and, on success, returns exactly four fields: `title`, `ingredients`, `steps`, `estimatedCookingTime`. The pantry is still stored only locally in SQLite.
@@ -304,7 +304,7 @@ A simple, recognizable figure can express different emotions and be used at many
 <a id="beslut-09"></a>
 ## 09 — Design system: typography, colors and components
 
-**Date:** 2026-12-03 · **Status:** Current; joint decision by Benjamin and Leo. Design tokens, Fredoka loading, and shared components are implemented in `mobile/src/ui/`; full on-device verification remains.
+**Date:** 2026-12-03 · **Status:** Current; joint decision by Benjamin and Leo. Design tokens, Fredoka loading, and shared components are implemented in `mobile/src/ui/`; on-device verification remains pending.
 
 > **Decision**
 > We choose Fredoka for expressive headings and the platform's system font for functional text. The component direction is Soft & Friendly: lime-colored, pill-shaped primary buttons with forest green text, softly rounded fields, generous spacing and few decorative borders or shadows. We start from the semantic colors, sizes and radii documented in [the design system](ui-ux-design.md).

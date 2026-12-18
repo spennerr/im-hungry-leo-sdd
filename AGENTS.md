@@ -4,11 +4,13 @@ Expo / React Native app in `mobile/` (npm), shared contract in `shared/`, Supaba
 Respond in Swedish; keep code, identifiers, and commit messages in English.
 
 ## SDD Workflow (Mandatory)
-- **No app code** without a spec in `docs/specs/` with `Status: Approved`.
+- **No app code** without a spec in `docs/specs/` whose `Status` is `Approved`. If no approved spec covers the work, or the requested change is outside its *In Scope*, stop and ask before implementing.
+- The user/spec owner owns spec status. Status follows `Draft` → `Approved` → `In Progress` → `Done`; do not change `Status` or skip a transition without the user's explicit direction. The spec owner approves scope and acceptance criteria.
 - Read only the active spec and directly affected contracts/schemas (e.g. `shared/recipe-contract.ts`, `mobile/src/db/schema.ts`, `docs/database-schema.dbml`).
-- Execute **one atomic task at a time** strictly inside *In Scope*, then stop for review.
-- On ambiguity or conflict with existing code: **stop and ask** — do not guess.
-- Only when a spec is marked `Done`, follow `docs/Examensarbete/specs-reflektion/spec-000-template.md` exactly to create/update `docs/Examensarbete/specs-reflektion/spec-NNN.md`: fill sections 1–4 with facts, leave section 5 (`Personlig reflektion`) as `[Fyll i själv]` (never overwrite existing user text).
+- Execute **one atomic task at a time** strictly inside *In Scope*, then stop for review. If implementation reveals a need to change scope, stop and ask the spec owner to update and approve the spec first.
+- On ambiguity or conflict with the spec or existing code: **stop and ask** — do not guess.
+- Mark a spec `Done` only after its acceptance criteria and relevant tests/manual checks are complete, a reviewed PR is integrated into `main`, and the current required CI checks are green, in line with `docs/definition-of-done.md`. These requirements do not authorize creating, approving, or merging a PR; those actions require separate explicit user direction.
+- Only after the user marks a spec `Done`, follow `docs/Examensarbete/specs-reflektion/spec-000-template.md` exactly to create/update `docs/Examensarbete/specs-reflektion/spec-NNN.md`: fill sections 1–4 with factual information and leave section 5 (`Personlig reflektion`) as `[Fyll i själv]`. Never overwrite existing user text.
 
 ## Verification & Commands
 Run `git diff --check` before finishing.

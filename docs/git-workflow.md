@@ -54,7 +54,7 @@ The CI workflow [`ci.yml`](../.github/workflows/ci.yml) runs on **Node 22** and 
 2. Validates that `package.json` contains `expo`/`expo-router` and that `app.json` is valid JSON.
 3. `npm run lint` (`expo lint`).
 4. `npx tsc --noEmit`.
-5. `npm test` (Vitest: validation, scales, units, home state, presentation, real SQL migrations, recipe client, recipe view model, cooking mode and saved recipes — 10 files / 82 tests).
+5. `npm test` (Vitest: validation, scales, units, home state, presentation, real SQL migrations, recipe client, recipe view model, cooking mode and saved recipes).
 
 The workflow also runs the **Recipe Edge Function** job (`deno test`). **Supabase Preview**, if enabled for the repository, is a separate GitHub check; check all required checks for the current branch in the PR review.
 
@@ -80,4 +80,4 @@ The workflow also runs the **Recipe Edge Function** job (`deno test`). **Supabas
 | Change grows too large | Split it into smaller working vertical pieces. |
 | `main` breaks | Prioritise a fix or a revert via PR. |
 
-**Last updated:** 2026-12-18 (test counts updated to 10 files / 82 tests).
+**Last updated:** 2026-12-18.

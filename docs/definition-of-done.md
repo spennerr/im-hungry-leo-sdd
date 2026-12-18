@@ -17,7 +17,7 @@ Run from `mobile/`:
 
 ```bash
 npx tsc --noEmit       # typecheck
-npm test               # Vitest: 10 test files / 82 tests (inventory validation, scales, units, home state, presentation, migrations, recipe client, view model, cooking mode and saved recipes)
+npm test               # Vitest: inventory validation, scales, units, home state, presentation, migrations, recipe client, view model, cooking mode and saved recipes
 npm run lint           # ESLint via expo lint (locally and in CI)
 ```
 

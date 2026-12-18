@@ -24,7 +24,7 @@ Verified 2026-11-19 in [Gemini 3.8 Flash model card](https://aistudio.google.com
 flowchart TD
   UI[Generate Recipe modal] --> SNAP[Inventory snapshot via repository]
   DB[(Local SQLite + Drizzle)] --> SNAP
-  SNAP -->|HTTPS: ingredients + optional preferences| EDGE[Supabase Edge Function: generate-recipe]
+  SNAP -->|HTTPS: ingredients + optional preferences + optional avoidTitles| EDGE[Supabase Edge Function: generate-recipe]
   EDGE -->|GEMINI_API as server secret| GEM[Gemini - default gemini-3.5-flash-lite]
   GEM -->|Structured JSON| EDGE
   EDGE -->|Recipe with optional serving count or HTTP error| CLIENT[features/recipes: schema and stock validation]
