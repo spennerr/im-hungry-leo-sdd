@@ -54,13 +54,13 @@ The CI workflow [`ci.yml`](../.github/workflows/ci.yml) runs on **Node 22** and 
 2. Validates that `package.json` contains `expo`/`expo-router` and that `app.json` is valid JSON.
 3. `npm run lint` (`expo lint`).
 4. `npx tsc --noEmit`.
-5. `npm test` (Vitest: validation, scales, units, real SQL migrations, recipe client and recipe view model — 9 files / 61 tests).
+5. `npm test` (Vitest: validation, scales, units, home state, presentation, real SQL migrations, recipe client, recipe view model, cooking mode and saved recipes — 10 files / 82 tests).
 
-CI also runs **Recipe Edge Function** (`deno test`) and **Supabase Preview**. Check the GitHub Actions result for the current branch in the PR review.
+The workflow also runs the **Recipe Edge Function** job (`deno test`). **Supabase Preview**, if enabled for the repository, is a separate GitHub check; check all required checks for the current branch in the PR review.
 
 **No Supabase or Gemini secrets are needed for the mobile checks.** The Edge Function is tested separately with mocked AI responses and safe configuration; real generation is tested manually in the app. Lint (`npm run lint`) runs both locally and in CI.
 
-**Branch protection:** the CI checks are named **Mobile (Node 22)**, **Recipe Edge Function** and **Supabase Preview**. If branch protection still requires the old **Backend (Java 21)** check, a GitHub administrator must switch to the new checks; otherwise PR merges can be blocked despite green CI. `ci.yml` does not update this setting automatically.
+**Branch protection:** the workflow's checks are named **Mobile (Node 22)** and **Recipe Edge Function**. If branch protection still requires the old **Backend (Java 21)** check, or includes a separate **Supabase Preview** check, a GitHub administrator must align the required checks; otherwise PR merges can be blocked despite green CI. `ci.yml` does not update this setting automatically.
 
 ## Code review
 
@@ -80,4 +80,4 @@ CI also runs **Recipe Edge Function** (`deno test`) and **Supabase Preview**. Ch
 | Change grows too large | Split it into smaller working vertical pieces. |
 | `main` breaks | Prioritise a fix or a revert via PR. |
 
-**Last updated:** 2026-12-14 (English translation; test counts updated to 9 files / 61 tests).
+**Last updated:** 2026-12-18 (test counts updated to 10 files / 82 tests).

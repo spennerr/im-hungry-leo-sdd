@@ -1,6 +1,6 @@
 # UI/UX and visual identity
 
-**Date:** 2026-12-03 · **Status:** Fresh Kitchen, Bob Le Chef, Fresh & Friendly, and the design system foundation are joint design decisions by Benjamin and Leo. Detailed screen design and verification remain.
+**Date:** 2026-12-03 · **Status:** Fresh Kitchen, Bob Le Chef, Fresh & Friendly, and the design system foundation are joint design decisions by Benjamin and Leo. Detailed screen design and on-device verification remain. **Implementation note (2026-12-18):** Fresh Kitchen tokens, Fredoka loading, and shared UI components are implemented in `mobile/src/ui/`; the app uses the `Home | Bob | Ingredients | Saved` tabs with `/generate-recipe`, `/recipe`, and `/cook`, and saved recipes are stored in `saved_recipes`.
 
 ## Our starting point
 
@@ -22,7 +22,7 @@ The palette and basic semantic tokens are chosen. Full contrast checks, dark mod
 
 Approved character reference: the concept image **Bob Le Chef — Character concept exploration for I'm Hungry!**, 2026-12-03 (image ID 6fc0831f-42ea-4586-a5f5-657db2ff8bd3). Classic Bob A and the large hero illustration are the starting point. Bob is a living chef's hat, not a human: a soft three-pointed white/cream silhouette, a lime band at the bottom, small rounded forest-green arms and feet, simple dark oval eyes, and an expressive little mouth. A warm, subtle edge/shadow shape and a paprika-colored tongue when the mouth is open. Keep the proportions and expression from the reference.
 
-An SVG collection has been produced separately. It has not been reviewed or imported in this PR. Add the approved master image and SVG sources to version control when available, and document file names and usage. The character form in the reference takes precedence over new sketches.
+The SVG collection is now version-controlled in `mobile/assets/bob-le-chef/` with `manifest.json`, `preview.html`, `preview.png`, and usage notes in that folder's README. `mobile/src/ui/Bob.tsx` imports the poses used by the app, including `saved`. The collection had not been reviewed or imported in the 2026-12-03 design PR; visual review against the approved reference and on-device verification are not documented. The character form in the reference takes precedence over new sketches.
 
 Duolingo is the primary reference for simple form and expression; Headspace and Finch are complementary references. We use our own consistent illustration language for ingredients, utensils, food moods, empty states, and future step illustrations as well. Flat colors, soft geometry, clear silhouettes, few details, no heavy outlines or textures. Motion and squash/stretch bring it to life. Functional navigation icons may be standard platform icons.
 
@@ -34,7 +34,7 @@ Duolingo is the primary reference for simple form and expression; Headspace and 
 - Bob may express himself in relevant states without blocking the work. Loading and errors must still be clear and accessible.
 - Test contrast, dynamic text size, touch targets, screen readers, and reduced motion.
 
-Current main has the tabs Home, Generate Recipe, and Ingredients, the recipe modal `/generate-recipe`, and the result screen `/recipe`. We are not changing navigation, logic, or MVP scope in the design exploration. Saved recipes, a separate cook mode, and image generation can be discussed later as separate features.
+**Current implementation (2026-12-18):** `mobile/src/app/(tabs)/_layout.tsx` uses `FreshTabBar` with `Home | Bob | Ingredients | Saved`; the middle **Bob** action opens `/generate-recipe` as a modal, and the root stack also includes `add-ingredient`, `edit-ingredient`, `/recipe`, and `/cook`. Saved recipes are implemented locally in `saved_recipes` and cooking mode is `/cook`. The 2026-12-03 design exploration did not change navigation, logic, or MVP scope; image generation is not part of the current implementation.
 
 ## UI concepts and chosen option
 
@@ -52,7 +52,7 @@ The design system foundation is now chosen as described in the next section. Nav
 
 ## Design system — jointly chosen foundation
 
-**Status:** Joint decision by Benjamin and Leo on 2026-12-03. The design system foundation is chosen; not yet implemented or verified on devices. See decision 09 in the decision record.
+**Status:** Joint decision by Benjamin and Leo on 2026-12-03. The design tokens, Fredoka loading, and shared components are implemented in `mobile/src/ui/` (`theme.ts`, `DesignFonts.tsx`); full on-device verification of contrast, text scaling, motion, and states remains. See decision 09 in the decision record.
 
 ### Typography
 
@@ -92,15 +92,15 @@ Three shape options for comparison: A — Soft & Friendly: soft pill-shaped butt
 - Native-first applies to the tab bar, navigation, sheets, menus, pickers, and gestures. Brand customization of custom content components should not require rebuilding native behaviors.
 - States: normal, pressed, focus, disabled, loading, error, and selected. Maintain readability and support screen readers/reduced motion.
 
-We have jointly chosen Fredoka + the system font and Soft & Friendly, including lime with forest-green text, generous spacing, and restrained use of borders and shadows. Sizes and radii are starting values, not locked pixel measurements. Pressed states get subtle color/scale feedback and native haptics where needed. No changes to app code in this PR.
+We have jointly chosen Fredoka + the system font and Soft & Friendly, including lime with forest-green text, generous spacing, and restrained use of borders and shadows. Sizes and radii are starting values, not locked pixel measurements. Pressed states get subtle color/scale feedback and native haptics where needed. *(Historical note: no app code was changed in the 2026-12-03 documentation PR.)*
 
 ## Navigation and home screen — proposal for joint review
 
-**Status:** Proposal 2026-12-03, not decided. Starting point: Fresh & Friendly and decisions 08–09.
+**Status:** Proposal 2026-12-03; no navigation or home-screen decision is recorded in `docs/beslutslogg.md`. The current implementation uses `Home | Bob | Ingredients | Saved`, which adds a Saved destination not present in the three options below. Starting point: Fresh & Friendly and decisions 08–09.
 
 ### Current state
 
-On main, `mobile/src/app/(tabs)/_layout.tsx` has three tabs (Home, Generate Recipe, Ingredients). Tapping the Generate tab opens `/generate-recipe` as a modal; it is not a separate destination in the mobile flow. `mobile/src/app/(tabs)/index.tsx` shows an instruction list. The root stack also includes `add-ingredient`, `edit-ingredient`, and `recipe`. We keep functionality and routes in the design proposals.
+**Current state (2026-12-18):** `mobile/src/app/(tabs)/_layout.tsx` has four tabs through `FreshTabBar`: **Home**, **Bob**, **Ingredients**, and **Saved**. The middle **Bob** action opens `/generate-recipe` as a modal; it is not a separate destination. `mobile/src/app/(tabs)/index.tsx` is the home screen with Bob and inventory-aware entry points. The root stack also includes `add-ingredient`, `edit-ingredient`, `recipe`, and `cook`. The earlier three-tab description in this document was from the 2026-12-03 design exploration.
 
 ### Navigation
 
@@ -110,7 +110,7 @@ On main, `mobile/src/app/(tabs)/_layout.tsx` has three tabs (Home, Generate Reci
 | B — Two destinations | Home, Ingredients; recipe button inside the screens | Conventional and simple, but starting a recipe requires a visible action on each screen. |
 | C — Future kitchen | Home, Ingredients, Recipes; recipe start via a screen action | Natural structure once saved recipes exist. Outside current functionality. |
 
-Proposal A: keep a platform-like tab bar, cream/white surface, forest for the active tab, muted color for the others, thin dividers where needed. Use an approved small Bob SVG for the middle action if it is clear at icon size. The label Bob versus Cook is under discussion; the accessible label must state that the action opens recipe generation. Opening/closing the modal preserves the previous destination, scroll position, and focus. No new custom floating tab bar. Headers, safe areas, and system back and modal behaviors are respected. Evaluate C first when saved recipes actually exist.
+Proposal A: keep a platform-like tab bar, cream/white surface, forest for the active tab, muted color for the others, thin dividers where needed. Use an approved small Bob SVG for the middle action if it is clear at icon size. The label Bob versus Cook is under discussion; the accessible label must state that the action opens recipe generation. Opening/closing the modal preserves the previous destination, scroll position, and focus. No new custom floating tab bar. Headers, safe areas, and system back and modal behaviors are respected. *(Saved recipes now exist; the implemented app adds a fourth `Saved` tab, so this proposal needs an updated joint decision.)*
 
 ### Home screen
 
@@ -132,7 +132,7 @@ Recommendation: A with a subtle contextual ingredient link from B. The home scre
 
 Layout goals: safe area, a small wordmark area (not a final logo), a flexible airy hero, the primary action near the thumb zone, at most one subtle secondary row, a native tab bar. No invented recipe suggestions, accounts, settings features, or statistics. With large text/a small screen, content must be scrollable and actions reachable. The Bob SVG must be reused without redrawing; sketches with a simplified symbol are placeholders. The user should not have to read a multi-step instruction to start cooking.
 
-No navigation or home-screen option has been decided yet. Update the decision record when Benjamin and Leo have chosen a direction. No app code is changed in this documentation PR.
+**Decision status (2026-12-18):** No new navigation or home-screen option is recorded in the decision log. The current implementation uses the four-route tab bar described above; update this document and the decision record when Benjamin and Leo formally choose a direction. No app code is changed in this documentation PR.
 
 ## Further work
 
@@ -149,5 +149,6 @@ No navigation or home-screen option has been decided yet. Update the decision re
 | 2026-12-03 | Joint decision | A — Fresh & Friendly chosen over B and C. Detailed layout and navigation remain. |
 | 2026-12-03 | Joint decision | Fredoka + native system font, Soft & Friendly, semantic colors, lime buttons with forest text, component shapes, and generous spacing chosen. Verification remains. |
 | 2026-12-03 | Proposal | Navigation A–C and home screen A–C; recommendation of a central Bob action and an airy hero with a subtle ingredient link. |
+| 2026-12-18 | Implementation sync | Status notes updated for the current app: four tabs, saved recipes, `/cook`, implemented design tokens/fonts/components, and Bob SVG collection in the repository. No new design decisions recorded. |
 
 Update this document and the decision record when a direction is actually chosen. Document the options, reasons, consequences, and which sketches/assets underpin the choice.

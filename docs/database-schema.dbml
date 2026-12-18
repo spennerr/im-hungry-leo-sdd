@@ -3,7 +3,7 @@
 // are the technical source of truth. Update this file when the model changes.
 Project im_hungry {
   database_type: 'SQLite'
-  Note: 'Local pantry in the MVP. One table per app installation. The Supabase Edge Function is implemented as an AI gateway and does not store the inventory.'
+  Note: 'Local SQLite database per app installation: pantry and saved recipes. The Supabase Edge Function is an AI gateway and does not store inventory or saved recipes.'
 }
 
 Table inventory_items {

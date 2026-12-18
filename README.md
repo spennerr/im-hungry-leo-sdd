@@ -77,7 +77,7 @@ Metoden passar projektet väl eftersom kodbasen redan har strikt TypeScript-typn
 ### Förutsättningar
 - Node.js (LTS) och npm
 - Expo CLI / Expo Go (på fysisk enhet eller simulator)
-- Deno (för lokal körning och testning av Supabase Edge Functions)
+- Deno 2 (för lokal körning och testning av Supabase Edge Functions)
 
 ### Installation och start
 1. Klona repot och gå in i projektmappen:
@@ -100,8 +100,8 @@ Metoden passar projektet väl eftersom kodbasen redan har strikt TypeScript-typn
    # I mobile/
    npm test
 
-   # I supabase/functions/generate-recipe/
-   deno test
+   # Från projektets rot (kräver Deno 2)
+   deno test --allow-env=RECIPE_LOCAL_DEMO,DENO_DEPLOYMENT_ID supabase/functions/generate-recipe
    ```
 
 ## Resultat
@@ -116,7 +116,7 @@ Metoden passar projektet väl eftersom kodbasen redan har strikt TypeScript-typn
 - **Konkreta exempel (händelse, orsak, lärdom):** ...
 
 ## Källor
-- Projektets befintliga dokumentation i `docs/` (`arkitektur.md`, `databasschema.md`, `ai-integration.md`, `definition-of-done.md`)
+- Projektets befintliga dokumentation i `docs/` (`architecture.md`, `database-schema.md`, `ai-integration.md`, `definition-of-done.md`, `specs/`)
 - Expo Documentation: https://docs.expo.dev/
 - Drizzle ORM Documentation: https://orm.drizzle.team/
 - Supabase Edge Functions Documentation: https://supabase.com/docs/guides/functions

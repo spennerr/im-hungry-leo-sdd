@@ -1,5 +1,5 @@
 # Bob Le Chef
-28 transparent SVGs and four optional frame loops for I’m Hungry!. Open preview.html after extracting the whole ZIP. The contact sheet is preview.png.
+28 transparent static SVGs plus four optional frame loops (22 additional frame SVGs; 50 SVG files in total). Open preview.html after extracting the whole ZIP. The contact sheet is preview.png.
 
 ## Artwork
 Classic Bob (panel A) anchors the collection. The asymmetric three-lobed toque, warm outline, sloping lime cuff, basil limbs, tilted oval eyes and coral tongue were redrawn by hand from the supplied concept sheet. The sheet includes several alternative silhouettes. The eight concept files interpret their defining traits on the Classic rig for continuity. The six palette values in manifest.json sample the centre pixel of each named swatch. Additional sampled and coordinated shades describe the character and props.

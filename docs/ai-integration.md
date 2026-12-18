@@ -1,6 +1,6 @@
 # AI integration — decisions and contract (sprint 3)
 
-**Design decided:** 2026-11-19 · **Status (2026-12-02):** v1.1 merged via #151. On `feature/extended-recipe-preferences` there is v1.2 with food moods, extended choices, and maintained compatibility with v1.1. A new deployment and manual verification remain. #135 and abuse protection (#138) are still outstanding.
+**Design decided:** 2026-11-19 · **Status (2026-12-18):** v1.1 was merged via #151. Contract v1.2 (food moods/cravings, extended choices, optional `servings`, and `avoidTitles`) is implemented in `shared/recipe-contract.ts` and the Edge Function code; compatibility with v1.1 is maintained. A new deployment and manual verification of v1.2 remain. Abuse protection (#138) is still outstanding, and the improved prompt (#147) still needs manual evaluation against real Gemini.
 
 Related cards: [#125](https://github.com/BnL-Studios/im-hungry/issues/125) (design), [#127](https://github.com/BnL-Studios/im-hungry/issues/127) (model and free API access), [#128](https://github.com/BnL-Studios/im-hungry/issues/128) (integration), [#126](https://github.com/BnL-Studios/im-hungry/issues/126) (generate page), [#129](https://github.com/BnL-Studios/im-hungry/issues/129) (recipe view), [#29](https://github.com/BnL-Studios/im-hungry/issues/29) (US-26), [#30](https://github.com/BnL-Studios/im-hungry/issues/30) (US-27), [#31](https://github.com/BnL-Studios/im-hungry/issues/31) (US-28), [#22](https://github.com/BnL-Studios/im-hungry/issues/22) (US-05), [#23](https://github.com/BnL-Studios/im-hungry/issues/23) (US-68), [#24](https://github.com/BnL-Studios/im-hungry/issues/24) (US-67).
 
@@ -133,7 +133,7 @@ When no reasonable recipe can be generated or the call fails, an HTTP error is r
 3. Every `ingredients[].id` must exist in the request's snapshot. The unit must match and the proposed quantity per unique ID must not exceed the available quantity; duplicate IDs are rejected. Any tolerances may only concern documented floating-point rounding, never an actual shortage.
 4. Do not try to correct the model's recipe by automatically adding to or increasing stock rows. Reject an invalid result with `INVALID_RECIPE` or `NO_RECIPE` and show nothing as cookable.
 5. If the inventory changes while the call is running, the mobile app checks against the current balance before showing the recipe. `toRecipeView` also hides rows without a snapshot name or with a quantity ≤ 0.
-6. The recipe request is **read-only**: no ingredients are added, changed, or deducted; the result is not stored permanently in the MVP.
+6. The recipe request is **read-only against the inventory**: no ingredients are added, changed, or deducted, and the AI result is not saved automatically. A generated recipe can be stored locally in `saved_recipes` only when the user explicitly taps **Save recipe** (Spec 001); automatic stock deduction after cooking is not implemented.
 7. Maximum time and serving count are checked against the validated recipe response both on the server and in the app. The AI judges reasonable portion size; stock quantities and the declared serving count can be checked deterministically, but not the actual size of the meal. Preferences for cuisine, food mood, meal type, and difficulty must never override stock rules or explicit requirements.
 
 [Google: Structured outputs](https://aistudio.google.com/docs/structured-output).
@@ -157,17 +157,17 @@ When no reasonable recipe can be generated or the call fails, an HTTP error is r
 - [x] **#129 / US-68 — Code:** `/recipe` presents the title, time, ingredients, and steps; merged via #150.
 - [x] **US-05 / US-67 — Code:** the client re-reads the stock and rejects changed/insufficient quantities; generation never writes to SQLite. Covered by `generate.test.ts`, `view-model.test.ts`, and contract tests.
 - [x] **#29 / US-26 — Code:** the modal offers multiple selectable cuisines/food styles, and the choice is sent to Gemini. The basic version was merged via #151.
-- [x] **#30 / US-27 — Code on branch:** maximum time is selected before generation, and recipes with a longer time are rejected by both the Edge Function and the client.
+- [x] **#30 / US-27 — Code:** maximum time is selected before generation, and recipes with a longer time are rejected by both the Edge Function and the client.
 - [x] **#31 / US-28 — Code:** the serving count is selected before generation, shown on the recipe screen, and never missing from the call.
 - [x] **#28 / #145 — Code:** `/recipe` offers a new suggestion with the same preferences, and the history is sent as `avoidTitles` so that the AI prioritizes a different recipe.
 - [x] **#135 — Code:** the prompt requires quantity and unit in every step, and cooking mode shows an ingredient row with quantities so the user does not have to scroll.
 - [ ] **#147 — Prompt:** the role of an experienced chef, realistic proportions, and clear doneness signals have been added to the prompt, but the effect must be verified manually against real Gemini.
 
-**Status:** v1.1 merged via #151; v1.2 is on the feature branch and needs deployment. #28, #135, and #145 are in the working tree; #147 has an improved prompt but has not been evaluated. CI and manual verification are followed up in the PR.
+**Status (2026-12-18):** v1.1 was merged via #151; v1.2 is implemented in the codebase and needs deployment and manual verification. #28, #135, and #145 are implemented in the repository; #147 has an improved prompt but has not been evaluated against real Gemini, and #138 remains outstanding. CI and manual verification are followed up in the PR.
 
 ## Running the recipe flow
 
-**Hosted (normal mode):** copy `mobile/.env.example` to `mobile/.env` and set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY`. The client builds the URL `/functions/v1/generate-recipe` itself; alternatively, the full URL can be set with `EXPO_PUBLIC_GENERATE_RECIPE_URL`. Restart Expo, add ingredients, open the **Generate Recipe** tab, choose cuisine/style, maximum time, and servings, then tap **Generate recipe**. A successful result is shown on `/recipe` with the choices summarized.
+**Hosted (normal mode):** copy `mobile/.env.example` to `mobile/.env` and set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY`. The client builds the URL `/functions/v1/generate-recipe` itself; alternatively, the full URL can be set with `EXPO_PUBLIC_GENERATE_RECIPE_URL`. Restart Expo, add ingredients, tap the middle **Bob** action (which opens `/generate-recipe`), choose food mood/cravings, cuisines, maximum time, servings, meal type, and complexity, then tap **Generate recipe**. A successful result is shown on `/recipe` with the choices summarized.
 
 Deploy changes to the Edge Function from the **repository root** with `npx supabase functions deploy generate-recipe --no-verify-jwt`. If the project is not linked, first run `npx supabase link --project-ref <PROJECT_REF>` from the root. Running the commands in `mobile/` creates a misplaced `mobile/supabase/.temp/linked-project.json`; remove that folder and link again from the root. The existing `GEMINI_API` secret is retained.
 
@@ -191,6 +191,6 @@ deno test --allow-env=RECIPE_LOCAL_DEMO,DENO_DEPLOYMENT_ID supabase/functions/ge
 
 The Gemini key is used only on the server (`GEMINI_API`, see section 5). Before broad publication, access protection and quota limiting are needed (#138).
 
-`generateFromInventory` returns a `RecipeResult` with `recipe` (the basic fields and possibly a serving count), `snapshot` (name per ingredient ID), and the selected `preferences`. The result is held in `RecipeProvider` and shown on `/recipe`. The service re-reads the stock before display and never writes to SQLite.
+`generateFromInventory` returns a `RecipeResult` with `recipe` (the basic fields and possibly a serving count), `snapshot` (name per ingredient ID), and the selected `preferences`. The result is held in `RecipeProvider` and shown on `/recipe`. The generation service re-reads the stock before display and never writes to SQLite. Saving or removing a generated recipe is a separate explicit action through the saved-recipes repository (`saved_recipes`), and automatic stock deduction is not implemented.
 
-**Last updated:** 2026-11-30.
+**Last updated:** 2026-12-18.

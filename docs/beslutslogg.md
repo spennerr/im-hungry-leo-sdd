@@ -2,7 +2,7 @@
 
 Documentation of important product and technical decisions for **I'm Hungry!**. Each decision describes the background, alternatives considered, rationale and consequences.
 
-> **Current (2026-11-30):** We use local Expo SQLite + Drizzle ORM for the inventory and a Supabase Edge Function for AI. Spring Boot/PostgreSQL are replaced technology choices. The pantry has been merged via #122/#130/#141; the recipe flow with `/generate-recipe` and `/recipe` has been merged via #150. On the branch `feature/us-26-27-28-recipe-preferences`, validated preferences for #29–#31 are also sent. The updated v1.1 function is deployed and recipe generation works in the app; the preference selections are test-verified but not separately manually verified. Six Vitest test files / 36 tests are green locally. #135/#138 remain. Historical decisions are kept below.
+> **Current (2026-12-18):** We use local Expo SQLite + Drizzle ORM for the pantry (`inventory_items`) and saved recipes (`saved_recipes`), and a Supabase Edge Function for AI. Spring Boot/PostgreSQL are replaced technology choices. The recipe flow with `/generate-recipe`, `/recipe`, and `/cook`, saved recipes (Spec 001), the four-route tab bar (`Home | Bob | Ingredients | Saved`), and the Fresh Kitchen/Fredoka design foundation are implemented. The shared contract v1.2 adds extended preferences, optional `servings`, and `avoidTitles`; its deployment and manual verification remain. Ten Vitest test files / 82 tests are green locally and the v1.1 function is deployed. Abuse protection (#138) and automatic stock deduction remain outstanding. Historical decisions are kept below.
 
 ## Overview
 
@@ -16,7 +16,7 @@ Documentation of important product and technical decisions for **I'm Hungry!**. 
 | **06** | [Local mobile architecture: Expo, SQLite and Drizzle](#beslut-06) | 2026-11-02 | **Current** |
 | **07** | [AI gateway: Supabase Edge Function](#beslut-07) | 2026-11-02 | **Current; implemented and deployed** |
 | **08** | [Visual identity and UI/UX](#beslut-08) | 2026-12-03 | **Current; joint decision by Benjamin and Leo** |
-| **09** | [Design system: typography, colors and components](#beslut-09) | 2026-12-03 | **Current; not implemented** |
+| **09** | [Design system: typography, colors and components](#beslut-09) | 2026-12-03 | **Current; tokens and shared components implemented in the app; on-device verification remains** |
 
 ---
 
@@ -53,6 +53,8 @@ We chose option C because it solves a real problem: you don't know what to cook 
 **Outside the MVP:** food mood (US-06; previously planned for the MVP), login/accounts, household sharing, cloud sync, shopping list, nutrition calculation, barcode scanning, favorites, recipe history and automatic deductions. These are in the backlog.
 
 **Status 2026-11-25:** The entire pantry flow has been merged (#122, #130, #141). Recipe integration is implemented and deployed (#140–#142); on the feature branch the **Generate Recipe** tab opens the `/generate-recipe` modal and the result is shown on `/recipe`. A real call with the team key produces a recipe in the app. The code on the branch is awaiting PR/merge for #143/#129; food mood has been moved to after the MVP per the 2026-11-19 simplification.
+
+**Status 2026-12-18:** Saved recipes were later added via Spec 001 (`saved_recipes`); the tabs are now `Home | Bob | Ingredients | Saved`, where **Bob** is an action opening `/generate-recipe`. Food mood/cravings and the extended preferences are implemented in contract v1.2, and `/cook` provides cooking mode. Automatic stock deduction and the other items listed as outside the MVP remain in the backlog.
 
 ---
 
@@ -230,10 +232,12 @@ Local inventory operations must work without internet. Drizzle provides a unifie
 <a id="beslut-07"></a>
 ## 07 — Recipe generation via Supabase Edge Function
 
-**Date:** 2026-11-02 · **Status:** Current; implemented and deployed (v1.1 deployed 2026-11-30)
+**Date:** 2026-11-02 · **Status:** Current; implemented and deployed (v1.1 deployed 2026-11-30; contract v1.2 is implemented in the repository, deployment and manual verification remain)
 
 > **Decision**
 > On a recipe request, the Expo app sends **only the ingredient list** to a **Supabase Edge Function (Deno/TypeScript)**. The function validates the input, calls Gemini with a **server-stored private API key** and, on success, returns exactly four fields: `title`, `ingredients`, `steps`, `estimatedCookingTime`. The pantry is still stored only locally in SQLite.
+>
+> **Contract extension (v1.2, 2026-12-02):** Requests also carry optional, validated `preferences` and `avoidTitles`; responses keep the four base fields and add `servings` only when requested. Older v1.1 clients still receive four fields. See [AI integration design](ai-integration.md).
 
 ### Background
 
@@ -252,7 +256,7 @@ An Edge Function can keep the AI key on the server side and makes it possible to
 
 ### Consequences
 
-- **Data flow:** SQLite → the app's request (`ingredients` with ID, name, quantity, unit plus optional, validated preferences) → Edge Function → AI → function → app. A successful response contains four recipe fields without a `status` or `recipe` wrapper. The request is made only when the user wants a recipe.
+- **Data flow:** SQLite → the app's request (`ingredients` with ID, name, quantity, unit plus optional, validated preferences and `avoidTitles`) → Edge Function → AI → function → app. A successful response contains the four recipe fields (plus optional `servings` in v1.2 when requested) without a `status` or `recipe` wrapper. The request is made only when the user wants a recipe.
 - **Online requirement:** Recipe generation requires a connection. The pantry works offline.
 - **Security:** Place the AI key in the Supabase function's secret management. Validate request size, allowed values and the AI response format; handle errors and quota limits.
 - **Abuse protection:** The MVP has no user accounts. A public Edge Function can be abused; secure rate limiting, quotas, monitoring and reasonable call control **before public launch**. A public Supabase key is not a secret.
@@ -300,7 +304,7 @@ A simple, recognizable figure can express different emotions and be used at many
 <a id="beslut-09"></a>
 ## 09 — Design system: typography, colors and components
 
-**Date:** 2026-12-03 · **Status:** Current; joint decision by Benjamin and Leo. Implementation and verification remain.
+**Date:** 2026-12-03 · **Status:** Current; joint decision by Benjamin and Leo. Design tokens, Fredoka loading, and shared components are implemented in `mobile/src/ui/`; full on-device verification remains.
 
 > **Decision**
 > We choose Fredoka for expressive headings and the platform's system font for functional text. The component direction is Soft & Friendly: lime-colored, pill-shaped primary buttons with forest green text, softly rounded fields, generous spacing and few decorative borders or shadows. We start from the semantic colors, sizes and radii documented in [the design system](ui-ux-design.md).
@@ -342,3 +346,4 @@ Fredoka's soft shapes suit Bob and give the headings their own identity, while t
 | 2026-11-30 | Contract v1.1 extends the request with validated preferences for cuisine, max time and servings; the response is still four fields. 6 test files / 36 tests. | #29–#31 should be able to build on the recipe flow without changing the inventory or widening the response contract. |
 | 2026-12-03 | Decision 08 and UI/UX document added. | Preserve the team's joint choice of brand direction and Fresh & Friendly and distinguish them from open detail questions. |
 | 2026-12-03 | Decision 09 added. | Document our joint choice of Fredoka, system font, Soft & Friendly and the design system foundation. |
+| 2026-12-18 | Status synced with saved recipes, four-tab navigation, `/cook`, contract v1.2 in the repository, and 10 test files / 82 tests. | Documentation should match the implemented app and tests. |

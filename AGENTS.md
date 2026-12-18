@@ -1,37 +1,44 @@
 # AGENTS
 
-Expo SDK 58 / React Native app in `mobile/` (npm), shared contract in `shared/`, Supabase Edge Function in `supabase/`.
+Expo / React Native app in `mobile/` (npm), shared contract in `shared/`, Supabase Edge Function in `supabase/`.
+Respond in Swedish; keep code, identifiers, and commit messages in English.
 
-## SDD-regler (tvingande)
-- Skriv **ingen applikationskod** utan en spec i `docs/specs/` med `Status: Approved`.
-- Läs aktuell spec och **endast berörda** kontrakt/scheman (t.ex. `shared/recipe-contract.ts`, `mobile/src/db/schema.ts`, `docs/database-schema.dbml`) innan kodändring.
-- Genomför **en atomär task i taget** strikt inom *In Scope* och stanna för granskning.
-- Vid tvetydighet eller konflikt med befintlig kod: **stanna och fråga**, gissa inte.
-- När en spec sätts till `Done`: följ exakt `examensarbete/specs-reflektion/spec-000-template.md` och skapa/uppdatera `examensarbete/specs-reflektion/spec-NNN.md` med samma tresiffriga nummer (`NNN`). Fyll i sektion 1–4 med fakta och lämna sektion 5 (`Personlig reflektion`) med `[Fyll i själv]`.
+## SDD Workflow (Mandatory)
+- **No app code** without a spec in `docs/specs/` with `Status: Approved`.
+- Read only the active spec and directly affected contracts/schemas (e.g. `shared/recipe-contract.ts`, `mobile/src/db/schema.ts`, `docs/database-schema.dbml`).
+- Execute **one atomic task at a time** strictly inside *In Scope*, then stop for review.
+- On ambiguity or conflict with existing code: **stop and ask** — do not guess.
+- Only when a spec is marked `Done`, follow `docs/Examensarbete/specs-reflektion/spec-000-template.md` exactly to create/update `docs/Examensarbete/specs-reflektion/spec-NNN.md`: fill sections 1–4 with facts, leave section 5 (`Personlig reflektion`) as `[Fyll i själv]` (never overwrite existing user text).
 
-## Verifiering & kommandon
-Kör från `mobile/` innan en task markeras klar:
-- `npx expo lint`
-- `npx tsc --noEmit`
-- `npx vitest run`
-- *(Endast vid ändring i `shared/` eller `supabase/`, kör från roten:)* `deno test --allow-env=RECIPE_LOCAL_DEMO,DENO_DEPLOYMENT_ID supabase/functions/generate-recipe`
+## Verification & Commands
+Run `git diff --check` before finishing.
+- If app code changed, run from `mobile/`: `npx expo lint`, `npx tsc --noEmit`, `npx vitest run`.
+- If `shared/` or `supabase/` changed, run from repo root: `deno test --allow-env=RECIPE_LOCAL_DEMO,DENO_DEPLOYMENT_ID supabase/functions/generate-recipe`
+- Expo packages: always `npx expo install <pkg>`.
+- SQLite migrations (from `mobile/`): `npx drizzle-kit generate` — never hand-edit snapshots or `_journal.json`.
 
-Övrigt:
-- Använd alltid `npx expo install <pkg>` för Expo-paket.
-- Använd `npx drizzle-kit generate` för SQLite-migreringar — handredigera aldrig snapshots eller `_journal.json`.
+## Expo & Architecture
+- Do not rely on memory for Expo/RN APIs. Check the major version in `mobile/package.json` and fetch only the specific API page at `https://docs.expo.dev/versions/v<major>.0.0/` when needed (avoid loading full `llms.txt`).
+- **Routing:** Expo Router in `mobile/src/app/` (thin routes, `_layout.tsx`). Keep screens, hooks, logic, and UI outside `src/app/`. Import `Link`, `router`, `useLocalSearchParams` from `expo-router`.
+- **CNG / native:** Never edit `ios/` or `android/` manually; configure via `app.json`. New native modules require a dev build, not Expo Go.
+- New routes can trigger stale type errors in `.expo/types/router.d.ts` until the dev server runs; use `RelativePathString` rather than guessing types.
 
-## Expo & arkitektur
-- **Expo ändras mellan SDK-versioner:** lita inte på minnet för Expo/RN-API:er. Kolla major-version i `mobile/package.json` och hämta `https://docs.expo.dev/versions/v<major>.0.0/` (eller `https://docs.expo.dev/llms.txt`).
-- **Routing:** Expo Router i `mobile/src/app/` (tunna routes, `_layout.tsx`). Övrig kod (screens, hooks, logik, UI) utanför `src/app/`. Importera `Link`, `router`, `useLocalSearchParams` från `expo-router`.
-- **CNG / native:** Redigera aldrig `ios/` eller `android/` för hand — konfigurera i `app.json`. Nya native-moduler kräver dev build, inte Expo Go.
-- Nya routes kan ge tillfälliga typfel i `.expo/types/router.d.ts` tills dev-servern startats; använd `RelativePathString` vid behov istället för att gissa typer.
+## Spec Completion (Scoped Doc Sync)
+When a spec is marked `Done`, do NOT scan or rewrite all docs. Update only files affected by the diff:
+- Schema/migrations/Drizzle → `docs/database-schema.md`, `docs/database-schema.dbml`
+- AI/Edge Functions/data flow → `docs/ai-integration.md`, `docs/architecture.md`
+- Navigation/UI/assets → `docs/ui-ux-design.md` (+ relevant asset README)
+- CI or test counts → `docs/definition-of-done.md`, `README.md`
+- Key architectural/scope decisions → append a dated entry to `docs/beslutslogg.md`
 
-## Git (solo dev)
-- Kör aldrig `git push` eller skapa PR automatiskt; utvecklaren granskar diff och pushar manuellt.
-- Föreslå korta Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`).
+Full docs audits run only at milestones or on explicit request.
 
-## Tokensnålhet & svar
-- Läs aldrig hela mappar, `node_modules/`, `build/` eller onödiga filer; använd riktad sökning och `offset`/`limit`.
-- Återanvänd befintliga mönster/helpers och ändra endast berörda rader/funktioner.
-- Parallellisera oberoende läsningar.
-- Svara kort med ändrade filer och verifieringsresultat — ingen koddump och ingen PR-mall.
+## Safety & Protected Files
+- Never read, print, or commit `.env*` files, secrets, or tokens.
+- Never edit `docs/USER_STORIES.md` (GitHub Project mirror) or overwrite dated historical entries/proposals. Flag mismatches or orphaned files instead of guessing.
+- Never commit, push, or open PRs; leave changes uncommitted for manual diff review.
+
+## Token Discipline & Handoff
+- Never read entire directories, `node_modules/`, `build/`, or unrelated files; use targeted search and `offset`/`limit`.
+- Reuse existing helpers/patterns, make minimal edits, and parallelize independent reads.
+- Keep replies concise (no code dumps, no PR templates): list changed files, verification results (with test count if run), open decisions, and one short Conventional Commit suggestion (`feat:`, `fix:`, `chore:`, `docs:`).
