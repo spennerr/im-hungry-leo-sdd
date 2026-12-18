@@ -82,7 +82,7 @@ Kommandon som ska passera (från `mobile/`):
 - `npx vitest run`
 
 ## 6. Tasks (en i taget)
-- [ ] **Task 1: Schema, Drizzle-migrering & DB-tester**
+- [X] **Task 1: Schema, Drizzle-migrering & DB-tester**
   - Lägg till `savedRecipes` i `mobile/src/db/schema.ts`, generera migrering i `mobile/drizzle/` via `npx drizzle-kit generate`, verifiera tabellen i `mobile/src/db/provider.tsx` och uppdatera `docs/database-schema.dbml`.
   - Utöka `mobile/src/features/inventory/migrations.test.ts` (uppgradering bevarar `inventory_items`, giltig rad sparas, `time <= 0`, `servings <= 0` och dubblett av `dedup_key` avvisas).
   - *DoD:* `npx expo lint`, `npx tsc --noEmit` och `npx vitest run` passerar.
