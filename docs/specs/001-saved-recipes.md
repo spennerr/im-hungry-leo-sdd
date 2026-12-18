@@ -1,6 +1,6 @@
 # Spec 001: Saved Recipes (Sparade recept)
 
-- **Status:** Approved
+- **Status:** Done
 - **Berörda områden:** `mobile/` (`shared/` och `supabase/` rörs inte)
 
 ## 1. Mål
@@ -82,14 +82,14 @@ Kommandon som ska passera (från `mobile/`):
 - `npx vitest run`
 
 ## 6. Tasks (en i taget)
-- [X] **Task 1: Schema, Drizzle-migrering & DB-tester**
+- [x] **Task 1: Schema, Drizzle-migrering & DB-tester**
   - Lägg till `savedRecipes` i `mobile/src/db/schema.ts`, generera migrering i `mobile/drizzle/` via `npx drizzle-kit generate`, verifiera tabellen i `mobile/src/db/provider.tsx` och uppdatera `docs/database-schema.dbml`.
   - Utöka `mobile/src/features/inventory/migrations.test.ts` (uppgradering bevarar `inventory_items`, giltig rad sparas, `time <= 0`, `servings <= 0` och dubblett av `dedup_key` avvisas).
   - *DoD:* `npx expo lint`, `npx tsc --noEmit` och `npx vitest run` passerar.
-- [ ] **Task 2: Mappningslogik, repository & Vitest-tester**
+- [x] **Task 2: Mappningslogik, repository & Vitest-tester**
   - Skapa `mobile/src/features/recipes/saved-recipes.ts` (`buildDedupKey`, serialisering `RecipeResult -> NewSavedRecipe`, validerande deserialisering `SavedRecipe -> RecipeResult | null`), `mobile/src/features/recipes/saved-recipes-repository.ts` (`useSavedRecipes`, `saveRecipe`, `deleteSavedRecipe`, `useToggleSaveRecipe` enligt mönstret i `inventory/repository.ts`) och `mobile/src/features/recipes/saved-recipes.test.ts`.
   - *DoD:* Tester täcker roundtrip, `dedupKey`-stabilitet, korrupt JSON och sortering nyast först; `lint`, `tsc` och `vitest` passerar.
-- [ ] **Task 3: State, Bob-pose, 4-flikars nav & vyer**
+- [x] **Task 3: State, Bob-pose, 4-flikars nav & vyer**
   - Lägg till `"saved"` i `mobile/src/ui/Bob.tsx`.
   - Utöka `mobile/src/features/recipes/recipe-context.tsx` med `source: "generated" | "saved"` (sparat recept läggs inte i `history`).
   - Uppdatera `mobile/src/screens/GeneratedRecipeScreen.tsx` med `Save recipe` / `Saved`-toggle och dölj `Give me another suggestion` när `source === "saved"`.

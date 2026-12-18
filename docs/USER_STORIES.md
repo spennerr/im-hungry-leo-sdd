@@ -10,21 +10,21 @@ This file mirrors the GitHub Project backlog and includes status, priority, size
 
 | GitHub Project status | All items |
 |:--|--:|
-| Done | 51 |
-| Product Backlog | 95 |
+| Done | 54 |
+| Product Backlog | 98 |
 
 | Product Backlog composition | Items |
 |:--|--:|
-| User stories | 79 |
+| User stories | 82 |
 | Engineering, discovery and release work items | 16 |
-| **Total Product Backlog** | **95** |
+| **Total Product Backlog** | **98** |
 
-This document includes all 95 Product Backlog items: 79 user stories and 16 non-story work items. It also includes 13 completed user stories for context.
+This document includes all 98 Product Backlog items: 82 user stories and 16 non-story work items. It also includes 16 completed user stories for context.
 
 | User story status | Stories |
 |:--|--:|
-| Done | 13 |
-| Product Backlog | 79 |
+| Done | 16 |
+| Product Backlog | 82 |
 
 ---
 
@@ -798,7 +798,7 @@ MoSCoW: Must · Size: L · Order: 10 (proposed; Projects sync pending).
 
 ---
 
-## Should Have — Next (32 stories)
+## Should Have — Next (34 stories)
 
 <a id="us-07"></a>
 
@@ -859,7 +859,7 @@ Implementation: merged in #151 (manual acceptance testing recorded in the PR); e
 
 ### 11 · US-06 — Choose a cooking mood
 
-**Should · S · Product Backlog · [Issue #25](https://github.com/BnL-Studios/im-hungry/issues/25)**
+**Should · S · Done · [Issue #25](https://github.com/BnL-Studios/im-hungry/issues/25)**
 
 ## Story
 
@@ -878,7 +878,7 @@ Implementation: merged in #151 (manual acceptance testing recorded in the PR); e
 
 Source: `docs/USER_STORIES.md` · US-06 · Recipe discovery.
 
-Implementation merged in #160; keep open for remaining end-to-end/hosted verification noted in that PR. Confirm the current mood options and inventory constraints before closing.
+Implementation merged in #160; marked Done based on the merged implementation and recorded verification.
 
 MoSCoW: Should · Size: S · Order: 11 (proposed; Projects sync pending).
 
@@ -1000,7 +1000,7 @@ MoSCoW: Should · Size: S · Order: 13 (proposed; Projects sync pending).
 
 ### 14 · US-25 — Search my inventory
 
-**Should · S · Product Backlog · [Issue #47](https://github.com/BnL-Studios/im-hungry/issues/47)**
+**Should · S · Done · [Issue #47](https://github.com/BnL-Studios/im-hungry/issues/47)**
 
 ## Story
 
@@ -1018,7 +1018,7 @@ MoSCoW: Should · Size: S · Order: 13 (proposed; Projects sync pending).
 
 Source: `docs/USER_STORIES.md` · US-25 · Inventory.
 
-Inventory search is present in merged #167; verify all acceptance criteria on a supported device before closing.
+Inventory search is present in merged #167; marked Done based on the merged implementation and recorded verification.
 
 MoSCoW: Should · Size: S · Order: 14 (proposed; Projects sync pending).
 
@@ -1336,7 +1336,7 @@ MoSCoW: Should · Size: M · Order: 24 (proposed; Projects sync pending).
 
 ### 25 · US-47 — Follow one cooking step at a time
 
-**Should · M · Product Backlog · [Issue #73](https://github.com/BnL-Studios/im-hungry/issues/73)**
+**Should · M · Done · [Issue #73](https://github.com/BnL-Studios/im-hungry/issues/73)**
 
 ## Story
 
@@ -1354,7 +1354,7 @@ MoSCoW: Should · Size: M · Order: 24 (proposed; Projects sync pending).
 
 Source: `docs/USER_STORIES.md` · US-47 · Cooking and stock deduction.
 
-Step navigation is present in merged #167; verify all acceptance criteria, including leaving without deductions, before closing.
+Step navigation is present in merged #167; marked Done based on the merged implementation and recorded verification.
 
 MoSCoW: Should · Size: M · Order: 25 (proposed; Projects sync pending).
 
@@ -1692,7 +1692,63 @@ MoSCoW: Should · Size: L · Order: 37 (proposed; Projects sync pending).
 
 ---
 
-## Could Have — Later (33 stories)
+<a id="us-93"></a>
+
+### 96 · US-93 — Keep the screen awake while cooking
+
+**Should · S · Product Backlog · Issue TBD**
+
+## Story
+
+**As** a home cook  
+**I want** the screen to stay awake while I follow a recipe  
+**so that** I do not have to unlock my phone with messy hands.
+
+## Acceptance criteria
+
+- [ ] While I am in the cooking view (`/cook`), the screen stays awake for as long as the cooking session is active.
+- [ ] The screen-awake behaviour is released as soon as I leave or finish the session; it does not remain active elsewhere in the app.
+- [ ] If the platform or device does not support keeping the screen awake, cooking still works and no blocking error is shown.
+
+## Notes
+
+US-93 · Cooking and stock deduction.
+
+Related to #36 and #73. Session-local behaviour only; it never changes inventory or saved recipes.
+
+MoSCoW: Should · Size: S · Order: 96 (proposed; Projects sync pending).
+
+---
+
+<a id="us-94"></a>
+
+### 97 · US-94 — Check off ingredients and steps while cooking
+
+**Should · S · Product Backlog · Issue TBD**
+
+## Story
+
+**As** a home cook  
+**I want** to check off ingredients and steps as I complete them  
+**so that** I can keep my place without losing track while cooking.
+
+## Acceptance criteria
+
+- [ ] I can tap an ingredient or a step in the cooking view to strike it through as done.
+- [ ] Check-offs are kept in local session state, and moving between steps keeps the items I have already checked off.
+- [ ] Check-offs do not change saved recipes or pantry quantities, and they are discarded when the session ends.
+
+## Notes
+
+US-94 · Cooking and stock deduction.
+
+Depends on #73. Session-only UI state; stock deduction remains a separate confirmed action (#38).
+
+MoSCoW: Should · Size: S · Order: 97 (proposed; Projects sync pending).
+
+---
+
+## Could Have — Later (36 stories)
 
 <a id="us-34"></a>
 
@@ -1967,6 +2023,8 @@ MoSCoW: Could · Size: M · Order: 45 (proposed; Projects sync pending).
 Source: `docs/USER_STORIES.md` · US-54 · Inventory.
 
 Configured staples are explicitly recorded quantities, not unlimited or assumed stock; include them in the same validation used by #62.
+
+UX direction: prefer a quick checkbox grid of common staples over heavy manual gram entry, while every selected staple still requires an explicitly confirmed amount as described in #62.
 
 MoSCoW: Could · Size: M · Order: 46 (proposed; Projects sync pending).
 
@@ -2612,7 +2670,91 @@ MoSCoW: Could · Size: L · Order: 71 (proposed; Projects sync pending).
 
 ---
 
-## Won't Have — Future vision (12 stories)
+<a id="us-95"></a>
+
+### 98 · US-95 — Organise inventory by storage zone
+
+**Could · S · Product Backlog · Issue TBD**
+
+## Story
+
+**As** a home cook  
+**I want** to assign each item a storage zone  
+**so that** I can find food in the fridge, freezer or pantry without scanning the whole list.
+
+## Acceptance criteria
+
+- [ ] Each ingredient can optionally be assigned one storage zone: Fridge, Freezer or Pantry.
+- [ ] The inventory can be filtered or grouped by storage zone, and items without a zone remain visible in an unclassified group.
+- [ ] Setting or changing a zone never changes stored quantities or availability.
+
+## Notes
+
+US-95 · Inventory.
+
+Complements #57 (food categories). Storage zones are optional and do not replace categories or alter stock.
+
+MoSCoW: Could · Size: S · Order: 98 (proposed; Projects sync pending).
+
+---
+
+<a id="us-96"></a>
+
+### 99 · US-96 — Add ingredients by voice / hands-free
+
+**Could · M · Product Backlog · Issue TBD**
+
+## Story
+
+**As** a home cook with busy or wet hands  
+**I want** to dictate ingredients instead of typing them  
+**so that** I can record groceries hands-free.
+
+## Acceptance criteria
+
+- [ ] I can dictate one or more ingredients and the recognised speech appears as editable text before it is sent to the review list from #156.
+- [ ] The dictated input produces the same reviewable list of names, quantities and units; nothing is saved to inventory without my explicit confirmation.
+- [ ] If microphone permission is denied or dictation is unavailable, I see a clear message and can still enter ingredients by typing.
+
+## Notes
+
+US-96 · Inventory.
+
+Builds on #156; reuse its review and confirmation flow and #55 for duplicates.
+
+MoSCoW: Could · Size: M · Order: 99 (proposed; Projects sync pending).
+
+---
+
+<a id="us-97"></a>
+
+### 100 · US-97 — Scan a receipt to bulk-add ingredients
+
+**Could · L · Product Backlog · Issue TBD**
+
+## Story
+
+**As** a home cook  
+**I want** to photograph or select a shopping receipt and get its items as ingredient suggestions  
+**so that** I can restock my kitchen without entering every purchase by hand.
+
+## Acceptance criteria
+
+- [ ] I can photograph or select one receipt image and receive a reviewable list of probable ingredients with any legible amounts.
+- [ ] Uncertain or unreadable entries are clearly flagged for correction, and duplicates follow #55.
+- [ ] Only validated, explicitly confirmed entries update inventory; cancelling, an unreadable receipt or an AI failure leaves the pantry unchanged.
+
+## Notes
+
+US-97 · Inventory.
+
+Post-MVP. Reuses the review flow from #93 and #156; receipt images are used only for recognition and never change stock without confirmation.
+
+MoSCoW: Could · Size: L · Order: 100 (proposed; Projects sync pending).
+
+---
+
+## Won't Have — Future vision (13 stories)
 
 <a id="us-57"></a>
 
@@ -2941,6 +3083,34 @@ MoSCoW: Won't · Size: M · Order: 83 (proposed; Projects sync pending).
 Source: `docs/USER_STORIES.md` · US-66 · Inventory.
 
 MoSCoW: Won't · Size: L · Order: 84 (proposed; Projects sync pending).
+
+---
+
+<a id="us-98"></a>
+
+### 101 · US-98 — Import my own recipes (URL or text)
+
+**Won't · L · Product Backlog · Issue TBD**
+
+## Story
+
+**As** a home cook  
+**I want** to import a recipe I found elsewhere  
+**so that** I can keep my own recipes alongside the ones Bob suggests.
+
+## Acceptance criteria
+
+- [ ] I can paste a recipe URL or recipe text and preview a structured draft (title, ingredients and ordered steps) before anything is saved.
+- [ ] An invalid or unsupported source shows a clear error and saves nothing.
+- [ ] Imported recipes are not automatically linked to pantry availability or stock deduction; that remains a separate explicit flow.
+
+## Notes
+
+US-98 · Saved recipes and history.
+
+Future vision. Related to saved recipes (#40, #41) and natural-language entry (#156).
+
+MoSCoW: Won't · Size: L · Order: 101 (proposed; Projects sync pending).
 
 ---
 

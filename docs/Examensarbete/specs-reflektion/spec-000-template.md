@@ -5,11 +5,11 @@
 - **Status:** Draft | In Progress | Done
 - **Berörda områden:** `mobile/` | `shared/` | `supabase/`
 
-## 1. Sammanfattning *(OpenCode)*
+## 1. Sammanfattning 
 - **Vad byggdes:** [2–3 meningar]
 - **Avgränsning (Out of Scope som hölls):** [1–2 punkter]
 
-## 2. Genomförda ändringar *(OpenCode)*
+## 2. Genomförda ändringar 
 - **Nya filer:**
   - `sökväg/fil`
 - **Ändrade filer:**
@@ -19,12 +19,12 @@
   - Task 2: [status]
   - Task 3: [status]
 
-## 3. Beslut, edge cases & avvikelser *(OpenCode)*
+## 3. Beslut, edge cases & avvikelser 
 - **Viktiga beslut:** [T.ex. datamodell eller återanvända mönster]
 - **Fångade edge cases:** [Vad som testades/hanterades]
 - **Avvikelser eller frågor mot specen:** [Vad som behövde förtydligas under bygget, eller "Inga"]
 
-## 4. Verifiering *(OpenCode)*
+## 4. Verifiering 
 - `npx expo lint`: [pass / fel]
 - `npx tsc --noEmit`: [pass / fel]
 - `npx vitest run`: [X filer / Y tester]
