@@ -1194,7 +1194,7 @@ MoSCoW: Should · Size: L · Order: 19 (proposed; Projects sync pending).
 
 ### 20 · US-08 — Save a recipe
 
-**Should · M · Product Backlog · [Issue #40](https://github.com/BnL-Studios/im-hungry/issues/40)**
+**Should · M · Done · [Issue #40](https://github.com/BnL-Studios/im-hungry/issues/40)**
 
 ## Story
 
@@ -1222,7 +1222,7 @@ MoSCoW: Should · Size: M · Order: 20 (proposed; Projects sync pending).
 
 ### 21 · US-09 — Browse saved recipes
 
-**Should · M · Product Backlog · [Issue #41](https://github.com/BnL-Studios/im-hungry/issues/41)**
+**Should · M · Done · [Issue #41](https://github.com/BnL-Studios/im-hungry/issues/41)**
 
 ## Story
 
@@ -1250,7 +1250,7 @@ MoSCoW: Should · Size: M · Order: 21 (proposed; Projects sync pending).
 
 ### 22 · US-16 — Remove a saved recipe
 
-**Should · S · Product Backlog · [Issue #42](https://github.com/BnL-Studios/im-hungry/issues/42)**
+**Should · S · Done · [Issue #42](https://github.com/BnL-Studios/im-hungry/issues/42)**
 
 ## Story
 
