@@ -14,3 +14,17 @@ Table inventory_items {
 
   Note: 'Local table for the pantry. Two migrations: 0000 creates the table, 0001 adds CHECK and preserves rows.'
 }
+
+Table saved_recipes {
+  id integer [pk, increment, note: 'AUTOINCREMENT']
+  title text [not null]
+  estimated_cooking_time integer [not null, note: 'CHECK saved_recipes_time_positive: estimated_cooking_time > 0']
+  servings integer [note: 'CHECK saved_recipes_servings_positive: servings is null or servings > 0']
+  ingredients_json text [not null, note: 'JSON array of { id, name, quantity, unit } snapshots']
+  steps_json text [not null, note: 'JSON array of strings (at least one non-empty step)']
+  preferences_json text [not null, note: 'JSON object of RecipePreferences']
+  dedup_key text [not null, unique, note: 'Deterministic key for deduplication']
+  created_at integer [not null, note: 'Unix timestamp in milliseconds']
+
+  Note: 'Local table for saved generated recipes. Added in migration 0002; ingredients_json keeps snapshot names so recipes stay intact if the pantry changes.'
+}

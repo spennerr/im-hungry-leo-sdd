@@ -39,19 +39,26 @@ async function onInit(db: SQLiteDatabase): Promise<void> {
 
     stage = "schema verification";
 
-    const table = await db.getFirstAsync<{
-      name: string;
-    }>(`
+    const requiredTables = ["inventory_items", "saved_recipes"] as const;
+
+    for (const requiredTable of requiredTables) {
+      const table = await db.getFirstAsync<{
+        name: string;
+      }>(
+        `
       SELECT name
       FROM sqlite_master
       WHERE type = 'table'
-        AND name = 'inventory_items'
-    `);
-
-    if (!table) {
-      throw new Error(
-        "Required inventory_items table was not created"
+        AND name = ?
+    `,
+        requiredTable,
       );
+
+      if (!table) {
+        throw new Error(
+          `Required ${requiredTable} table was not created`
+        );
+      }
     }
 
     console.info("[DB] Initialization successful");

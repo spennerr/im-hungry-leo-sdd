@@ -15,6 +15,7 @@ const poses = {
   "no-results": require("../../assets/bob-le-chef/scenarios/no-results.svg"),
   "recipe-ready": require("../../assets/bob-le-chef/scenarios/recipe-ready.svg"),
   "finished": require("../../assets/bob-le-chef/scenarios/finished.svg"),
+  "saved": require("../../assets/bob-le-chef/scenarios/saved.svg"),
 };
 // eslint-enable @typescript-eslint/no-require-imports
 export type BobPose = keyof typeof poses;

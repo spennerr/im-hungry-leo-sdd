@@ -1,52 +1,57 @@
 # Reflektion – Spec 001: Saved Recipes (Sparade recept)
 
-- **Datum:** 2026-12-17
+- **Datum:** 2026-12-18
 - **Kopplad spec:** `docs/specs/001-saved-recipes.md`
-- **Status:** Förarbete / spec-granskning (före implementation)
-- **Berörda områden:** `mobile/` (`shared/` och `supabase/` lämnas orörda)
+- **Status:** Done
+- **Berörda områden:** `mobile/` (`shared/` och `supabase/` rörs inte)
 
-## 1. Varför just den här funktionen som Spec 001?
-Idag lagras genererade recept bara temporärt i minnet via `RecipeProvider` (`mobile/src/features/recipes/recipe-context.tsx`). Så fort appen stängs eller ett nytt recept genereras försvinner det gamla.
+## 1. Sammanfattning 
+- **Vad byggdes:** Lokal lagring av genererade recept i SQLite-tabellen `saved_recipes` med tillhörande Drizzle-migrering, mappningslogik, repository och Vitest-tester. En ny **Saved**-flik (`Home | Bob | Ingredients | Saved`) listar sparade recept nyast först, öppnar dem i befintlig receptvy med `source: "saved"` och låter användaren ta bort dem efter bekräftelse. Bottennavigeringen har en centrerad 3-zonslayout med **Bob** i mitten och mindre sidoflikar, samt en fix för `Ingredients`-rutten (inklusive att folder-index-rutter hittas som `<folder>/index`).
+- **Avgränsning (Out of Scope som hölls):** Inga ändringar i `shared/recipe-contract.ts` eller `supabase/functions/generate-recipe/`. Inga ändringar i `inventory_items` eller avräkning av råvaror, och ingen kopplingstabell, sök/filtrering, taggar, betyg, redigering, dark mode eller molnsynk.
 
-Med `saved_recipes` får appen ett tydligt användarvärde direkt, samtidigt som risken mot befintliga data är låg eftersom vi bara lägger till en ny SQLite-tabell utan att ändra rader i `inventory_items`. Det gör den lämplig för att öva hela SDD-flödet (*Spec → Schema & migrering → Domänlogik & tester → UI*) innan vi tar oss an ingrediensavräkning i Spec 002.
+## 2. Genomförda ändringar 
+- **Nya filer:**
+  - `mobile/drizzle/0002_slim_nico_minoru.sql`
+  - `mobile/drizzle/meta/0002_snapshot.json`
+  - `mobile/src/app/(tabs)/saved.tsx`
+  - `mobile/src/features/recipes/saved-recipes.ts`
+  - `mobile/src/features/recipes/saved-recipes-repository.ts`
+  - `mobile/src/features/recipes/saved-recipes.test.ts`
+  - `mobile/src/screens/SavedRecipesScreen.tsx`
+- **Ändrade filer:**
+  - `mobile/src/db/schema.ts` — lade till `savedRecipes` med CHECK-constraints och unik `dedupKey`.
+  - `mobile/src/db/provider.tsx` — verifierar både `inventory_items` och `saved_recipes` efter migrering.
+  - `mobile/drizzle/meta/_journal.json` och `mobile/drizzle/migrations.js` — registrerade migrering 0002 via `npx drizzle-kit generate`.
+  - `docs/database-schema.dbml` — dokumenterade `saved_recipes`.
+  - `mobile/src/features/inventory/migrations.test.ts` — DB-tester för uppgradering, constraints och dubbletter.
+  - `mobile/src/features/recipes/recipe-context.tsx` — lade till `source: "generated" | "saved"` och `openSaved` (sparade recept läggs inte i `history`).
+  - `mobile/src/screens/GeneratedRecipeScreen.tsx` — `Save recipe`/`Saved`-toggle, döljer `Give me another suggestion` och `summary` när `source === "saved"`.
+  - `mobile/src/screens/SavedRecipesScreen.tsx` — lista med enbart titel och tillagningstid, tomt läge med Bob, öppning i `/recipe` och radering efter bekräftelse.
+  - `mobile/src/app/(tabs)/_layout.tsx` — registrerade `saved`-fliken.
+  - `mobile/src/ui/FreshTabBar.tsx` — 3-zonslayout med Bob centrerad (`Home | Bob | Ingredients | Saved`), mindre sidoflikar och `Ingredients`-fix via `findRoute`.
+  - `mobile/src/ui/Bob.tsx` — lade till pose `"saved"`.
+  - `docs/specs/001-saved-recipes.md`, `docs/USER_STORIES.md`, `docs/specs/TEMPLATE.md`, `AGENTS.md` — dokumentations- och specuppdateringar.
+- **Tasks:**
+  - Task 1: Klar
+  - Task 2: Klar
+  - Task 3: Klar
 
-### Användarflöde efter implementation
-1. Användaren genererar ett recept i `/recipe` och trycker **Save recipe** (knappen växlar till **Saved**).
-2. En ny flik **Saved** läggs till längst till höger i bottenmenyn: `Home | Ingredients | Bob | Saved`.
-3. Under **Saved** listas sparade recept nyast först från lokal SQLite-databas (fungerar offline).
-4. Öppnas ett sparat recept laddas det i befintliga `/recipe` så **Let's make this!** och matlagningsläget (`/cook`) fungerar utan duplicerad vy, men **Give me another suggestion** döljs.
-5. Användaren kan radera ett sparat recept efter en bekräftelsedialog.
+## 3. Beslut, edge cases & avvikelser 
+- **Viktiga beslut:** `saved_recipes` skapades via Drizzle-schema och `npx drizzle-kit generate` (migrering 0002) med `ingredients_json` som snapshot av ingrediensnamn, `dedup_key` unik för dubblettskydd och `onConflictDoNothing` vid insert. `useLiveQuery` ger direkt uppdatering av listan. `RecipeProvider` skiljer på `source: "generated" | "saved"`; `openSaved` lägger inte till i `history`. Bottennavigeringen delades i tre zoner (vänster `Home`, mitten Bob, höger `Ingredients` och `Saved`) så Bob förblir centrerad med mindre sidoflikar. Den förenklade UI-visningen av sparade recept visar bara titel och tillagningstid i listan och döljer `summary` (preferenser/portioner/maxtid) i öppnat sparat recept så att bara titel, tid, ingredienser och steg syns; `servings` och `preferences_json` behölls i SQLite, så ingen ny migrering krävdes för detta.
+- **Fångade edge cases:** Dubbletter avvisas via unik `dedup_key`/`onConflictDoNothing`; korrupt eller ogiltig JSON valideras i `toRecipeResult` och returnerar `null` så listan inte kraschar; ingredienser läses från snapshot så ändrat/tömt skafferi inte bryter receptet; tom lista visar `EmptyState` med Bob (`pose="saved"`); radering kräver bekräftelse (`window.confirm` på webb, `Alert.alert` på mobil); `Give me another suggestion` döljs enbart när `source === "saved"`; ogiltig snapshot gör `Save recipe` inaktiverad utan DB-skrivning.
+- **Avvikelser eller frågor mot specen:** Inga
 
-## 2. Så styr specens sektioner AI-agenten (SDD i praktiken)
+## 4. Verifiering 
+- `npx expo lint`: pass
+- `npx tsc --noEmit`: pass
+- `npx vitest run`: 10 filer / 82 tester
+- `deno test ...`: Ej berört
+- **Manuell test i appen:** [ ] Ej verifierad
 
-| Sektion (`TEMPLATE.md`) | Vad vi låste i Spec 001 | Varför det är viktigt i SDD |
-| --- | --- | --- |
-| **1. Mål** | Spara recept lokalt i SQLite så de överlever omstart och fungerar offline. | Ger agenten rätt riktning utan att blanda in onödiga tekniska detaljer för tidigt. |
-| **2. Scope (In / Out)** | *In:* ny tabell, spara/ta bort, ny vy, 4-flikars `FreshTabBar`, pose `"saved"` i `Bob.tsx`. *Out:* ingen ändring i `shared/` eller `supabase/`, ingen sök/taggar/redigering, ingen ingrediensavräkning, ingen dark mode. | **Out of Scope** är det främsta skyddet mot *scope creep* – det hindrar AI-agenten från att bygga extra funktioner ingen bad om. |
-| **3. Datamodell & Kontrakt** | Tabell `saved_recipes` via Drizzle + `npx drizzle-kit generate`, uppdaterad `docs/database-schema.dbml`, sparade ingrediensnamn i JSON och unik `dedup_key`. | Gör datamodellen till en låst sanningskälla innan en enda rad applikationskod skrivs. |
-| **4. Edge cases & Felhantering** | Dubbeltryck på spara, korrupt JSON, raderat/ändrat skafferi, tomt läge samt skillnaden mellan webb och mobil vid bekräftelsedialog. | Fångar felscenarier på ritbordet istället för att upptäcka krascher sent i manuell testning. |
-| **5. Acceptanskriterier** | Konkreta `Given / When / Then`-scenarier + krav på grön `npx expo lint`, `npx tsc --noEmit` och `npx vitest run`. | Gör "klart" objektivt mätbart och direkt översättbart till automatiserade tester. |
-| **6. Tasks (en i taget)** | Uppdelat i **Task 1** (schema + migrering + DB-test) → **Task 2** (mappning + repository + Vitest) → **Task 3** (UI, `RecipeProvider`-flagga & `FreshTabBar`). | Små, isolerade diffar gör det lätt att granska och stoppa fel tidigt innan nästa lager byggs. |
-
-## 3. Viktiga arkitekturbeslut och motiveringar
-- **Spara ingrediensnamn som snapshot i `ingredients_json`:** I dagens kodbas innehåller ett recept bara ingrediens-ID:n, medan namnen slås upp mot genereringens snapshot (`view-model.ts`). Om vi bara sparat ID:n hade sparade recept gått sönder så fort användaren ändrar eller tar bort råvaror i skafferiet.
-- **Unik `dedup_key` för dubblettskydd:** En deterministisk nyckel utifrån normaliserad titel, tid, portioner och sorterade ingredienser gör sparning idempotent (t.ex. vid dubbeltryck) direkt i databasskiktet.
-- **Navigation – Alt C (`Home | Ingredients | Bob | Saved`):** Istället för att gömma *Saved* bakom en länk på startsidan lades den till höger om Bob i `FreshTabBar.tsx`. Det gör fliken lättåtkomlig och förbereder navigeringen för kommande knappar i projektet.
-- **Återanvändning av befintliga mönster:** Bekräftelse vid radering följer samma plattformshantering som `IngredientsScreen.tsx` (`window.confirm` på webb, `Alert.alert` på mobil), och befintlig illustration `mobile/assets/bob-le-chef/scenarios/saved.svg` återanvänds som pose `"saved"` i `Bob.tsx`.
-
-## 4. Tvetydigheter och edge cases fångade före kod
-- **Öppen fråga att låsa innan `Status: Approved`:** `RecipeProvider` behöver veta om visat recept är genererat eller sparat (t.ex. `source: "generated" | "saved"`). En viktig detalj att spika före kodning är om **Give me another suggestion** ska döljas *bara* när receptet öppnas från **Saved**-fliken, eller även direkt i samma sekund som användaren trycker **Save recipe**.
-- **Korrupt JSON i SQLite:** Deserialisering måste validera JSON-strukturen innan receptet visas så att en ogiltig rad inte kraschar listan.
-- **Schema- och namnkonflikt i befintlig dokumentation:** `AGENTS.md` och `docs/specs/TEMPLATE.md` refererar till `docs/databasschema.dbml`, medan filen i repot heter `docs/database-schema.dbml`. Bra att notera så agenten uppdaterar rätt fil.
-
-## 5. Lärdomar från förarbetet
-- Att skriva specen först tvingade fram konkreta beslut om **dataintegritet** (snapshot av ingrediensnamn) och **navigationsstruktur** (Alt C i `FreshTabBar.tsx`) som annars hade riskerat att AI-agenten gissat själv.
-- Små gränssnittsdetaljer som *när* en knapp döljs märks tydligt först när man går igenom flödet steg för steg. I SDD är det en styrka att stanna upp och reda ut dem innan implementationen börjar.
-
-## 6. Efter implementation *(fylls i när Task 1–3 är klara)*
-- **Stämde specen med verkligheten, eller behövde något justeras?**
-  - *[Fyll i efter Task 1–3]*
-- **Fick AI-agenten några felantaganden trots specen? Vad hände och hur löstes det?**
-  - *[Fyll i efter Task 1–3]*
-- **Konkreta verifieringsresultat (tester/lint/typecheck/manuell test):**
-  - *[Fyll i t.ex. antal Vitest-filer/tester efter PR]*
+## 5. Personlig reflektion 
+- **Vad gick bra och vad gick mindre bra?**
+  [Fyll i själv]
+- **Hur väl styrde specen AI-agenten (gissade eller fastnade den någonstans)?**
+  [Fyll i själv]
+- **Konkret exempel (vad hände, varför och vad ändrar du till nästa spec)?**
+  [Fyll i själv]

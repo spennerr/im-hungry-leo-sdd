@@ -1,6 +1,6 @@
 # Spec 001: Saved Recipes (Sparade recept)
 
-- **Status:** Approved
+- **Status:** Done
 - **Berörda områden:** `mobile/` (`shared/` och `supabase/` rörs inte)
 
 ## 1. Mål
@@ -13,7 +13,7 @@ Låta användaren spara genererade recept lokalt i SQLite, lista dem i en egen f
 - Ny flagga `source: "generated" | "saved"` i `RecipeProvider` (`mobile/src/features/recipes/recipe-context.tsx`). Öppnat sparat recept sätts till `"saved"` och läggs **inte** till i `history`.
 - **Save recipe / Saved**-knapp (toggle) i `mobile/src/screens/GeneratedRecipeScreen.tsx`.
 - Knappen **Give me another suggestion** döljs **enbart** när `source === "saved"` (syns alltså fortfarande direkt efter att ett nygenererat recept sparats).
-- 4-flikars bottenmeny i `mobile/src/app/(tabs)/_layout.tsx` och `mobile/src/ui/FreshTabBar.tsx` med ordningen: `Home | Ingredients | Bob | Saved`.
+- 4-flikars bottenmeny i `mobile/src/app/(tabs)/_layout.tsx` och `mobile/src/ui/FreshTabBar.tsx` med ordningen: `Home | Bob | Ingredients | Saved`.
 - Ny Expo Router-flik `mobile/src/app/(tabs)/saved.tsx` som renderar `mobile/src/screens/SavedRecipesScreen.tsx` (lista nyast först, tomt läge med Bob, öppna i `/recipe` och ta bort efter bekräftelse).
 - Lägg till befintlig `mobile/assets/bob-le-chef/scenarios/saved.svg` som pose `"saved"` i `mobile/src/ui/Bob.tsx`.
 - Alla UI-texter skrivs på engelska för att matcha resten av appen.
@@ -71,8 +71,8 @@ export const savedRecipes = sqliteTable(
 ## 5. Acceptanskriterier & Verifiering
 1. **Given** en ny eller befintlig SQLite-databas med rader i `inventory_items`, **When** migreringen körs, **Then** skapas `saved_recipes` och befintliga `inventory_items`-rader ligger kvar orörda.
 2. **Given** ett nygenererat recept i `/recipe`, **When** användaren trycker `Save recipe`, **Then** sparas receptet (inkl. ingrediensnamn) i `saved_recipes`, knappen växlar till `Saved`, `Give me another suggestion` är fortfarande synlig och upprepat sparande skapar ingen dubblett.
-3. **Given** minst ett sparat recept i SQLite (offline eller efter omstart), **When** användaren öppnar fliken **Saved** (`Home | Ingredients | Bob | Saved`), **Then** visas sparade recept nyast först med titel, tid och portioner (om satt).
-4. **Given** ett sparat recept i **Saved**, **When** användaren trycker på det, **Then** laddas det in i `RecipeProvider` med `source: "saved"`, öppnas i `/recipe` utan knappen `Give me another suggestion` och **Let's make this!** fungerar i `/cook`.
+3. **Given** minst ett sparat recept i SQLite (offline eller efter omstart), **When** användaren öppnar fliken **Saved** (`Home | Bob | Ingredients | Saved`), **Then** visas sparade recept nyast först med enbart titel och tillagningstid (portioner visas inte).
+4. **Given** ett sparat recept i **Saved**, **When** användaren trycker på det, **Then** laddas det in i `RecipeProvider` med `source: "saved"`, öppnas i `/recipe` utan knappen `Give me another suggestion`, utan `summary`-rad (preferenser/maxtid/portioner) så att bara titel, tid, ingredienser och steg syns, och **Let's make this!** fungerar i `/cook`.
 5. **Given** ett sparat recept i **Saved**, **When** användaren trycker ta bort och bekräftar, **Then** raderas raden ur SQLite och listan uppdateras direkt via `useLiveQuery`.
 6. **Given** en tom `saved_recipes`-tabell, **When** användaren öppnar **Saved**, **Then** visas tomt läge med Bob och knapp för att generera recept.
 
@@ -82,17 +82,17 @@ Kommandon som ska passera (från `mobile/`):
 - `npx vitest run`
 
 ## 6. Tasks (en i taget)
-- [ ] **Task 1: Schema, Drizzle-migrering & DB-tester**
+- [x] **Task 1: Schema, Drizzle-migrering & DB-tester**
   - Lägg till `savedRecipes` i `mobile/src/db/schema.ts`, generera migrering i `mobile/drizzle/` via `npx drizzle-kit generate`, verifiera tabellen i `mobile/src/db/provider.tsx` och uppdatera `docs/database-schema.dbml`.
   - Utöka `mobile/src/features/inventory/migrations.test.ts` (uppgradering bevarar `inventory_items`, giltig rad sparas, `time <= 0`, `servings <= 0` och dubblett av `dedup_key` avvisas).
   - *DoD:* `npx expo lint`, `npx tsc --noEmit` och `npx vitest run` passerar.
-- [ ] **Task 2: Mappningslogik, repository & Vitest-tester**
+- [x] **Task 2: Mappningslogik, repository & Vitest-tester**
   - Skapa `mobile/src/features/recipes/saved-recipes.ts` (`buildDedupKey`, serialisering `RecipeResult -> NewSavedRecipe`, validerande deserialisering `SavedRecipe -> RecipeResult | null`), `mobile/src/features/recipes/saved-recipes-repository.ts` (`useSavedRecipes`, `saveRecipe`, `deleteSavedRecipe`, `useToggleSaveRecipe` enligt mönstret i `inventory/repository.ts`) och `mobile/src/features/recipes/saved-recipes.test.ts`.
   - *DoD:* Tester täcker roundtrip, `dedupKey`-stabilitet, korrupt JSON och sortering nyast först; `lint`, `tsc` och `vitest` passerar.
-- [ ] **Task 3: State, Bob-pose, 4-flikars nav & vyer**
+- [x] **Task 3: State, Bob-pose, 4-flikars nav & vyer**
   - Lägg till `"saved"` i `mobile/src/ui/Bob.tsx`.
   - Utöka `mobile/src/features/recipes/recipe-context.tsx` med `source: "generated" | "saved"` (sparat recept läggs inte i `history`).
   - Uppdatera `mobile/src/screens/GeneratedRecipeScreen.tsx` med `Save recipe` / `Saved`-toggle och dölj `Give me another suggestion` när `source === "saved"`.
-  - Uppdatera `mobile/src/app/(tabs)/_layout.tsx` och `mobile/src/ui/FreshTabBar.tsx` till `Home | Ingredients | Bob | Saved`.
+  - Uppdatera `mobile/src/app/(tabs)/_layout.tsx` och `mobile/src/ui/FreshTabBar.tsx` till `Home | Bob | Ingredients | Saved`.
   - Skapa `mobile/src/screens/SavedRecipesScreen.tsx` och `mobile/src/app/(tabs)/saved.tsx` (hantera eventuella tillfälliga Expo Router-typfel enligt `AGENTS.md` tills dev-servern startats).
   - *DoD:* Alla vyer följer `ui/theme.ts`, `lint`, `tsc` och `vitest` passerar.
